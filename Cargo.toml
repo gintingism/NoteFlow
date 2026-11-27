@@ -1,0 +1,50 @@
+[workspace]
+resolver = "2"
+members = [
+    "frontend/src-tauri",
+    "llama-helper"
+]
+
+# Shared workspace settings
+[workspace.package]
+edition = "2021"
+# 1.88 is the floor set by zip 8 (build-dependency); tauri-plugin-single-instance
+# 2.4 needs 1.77.2. Nothing here uses 2024-edition features — this tracks the
+# dependency graph, not our own code.
+rust-version = "1.88"
+
+# Shared dependencies that can be inherited by workspace members
+[workspace.dependencies]
+anyhow = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.32.0", features = ["full"] }
+
+# No [patch.crates-io] here on purpose. frontend/src-tauri/Cargo.toml carried
+# git patches for cpal and esaxx-rs, but cargo only reads [patch] from the
+# workspace root, so it warned and used the registry versions instead. Every
+# release to date therefore shipped registry cpal 0.15.3 and esaxx-rs 0.1.10.
+# They were not moved here when that was noticed: the esaxx-rs fork
+# (thewh1teagle/esaxx-rs, the dynamic-MSVC-link branch) has since been deleted
+# and 404s, so activating it breaks the build outright, and switching cpal to a
+# pinned git rev would swap the audio capture backend for one no shipped build
+# has ever run. Both patches are dropped rather than revived.
+
+# Cargo.lock pins windows-core to 0.61.2 on purpose — do not `cargo update` it
+# away. cpal 0.18.1 declares `windows` and `windows-core` as two independent
+# ranges (`>=0.61, <=0.62`), so cargo is free to pick a mismatched pair. It did:
+# `windows` unified to 0.61.3 (tauri's ^0.61) while `windows-core` went to the
+# highest allowed, 0.62.2. `#[windows::core::implement]` then emits 0.62 paths
+# against 0.61 types and cpal fails to compile with 18 errors — Windows only,
+# which is why release 1.0.2 built on macOS and died on windows-latest.
+# Check after touching this: cargo check -p cpal --target x86_64-pc-windows-msvc
+
+# Profiles are root-only too. llama-helper declared these locally and cargo
+# ignored them. They are applied per-package here on purpose: opt-level = "s"
+# is what the sidecar wanted for load time, and hoisting it to the whole
+# workspace would size-optimize the audio hot paths in the Tauri app too.
+# `lto` is deliberately not carried over: cargo only accepts it on the
+# top-level profile, so honouring it would mean turning LTO on for everything.
+[profile.release.package.llama-helper]
+opt-level = "s"
+codegen-units = 1

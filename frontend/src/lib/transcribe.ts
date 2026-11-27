@@ -1,0 +1,287 @@
+/**
+ * Transcription model management.
+ *
+ * Replaces lib/whisper.ts and lib/parakeet.ts, which were the same twelve
+ * operations duplicated per engine. There is one local engine now
+ * (transcribe.cpp), so there is one API surface and one model catalog.
+ */
+
+import { invoke } from '@tauri-apps/api/core';
+
+export type ModelAccuracy = 'High' | 'Good' | 'Decent';
+export type ProcessingSpeed = 'Slow' | 'Medium' | 'Fast' | 'Very Fast';
+
+export type ModelStatus =
+  | 'Available'
+  | 'Missing'
+  | { Downloading: { progress: number } }
+  | { Error: string }
+  | { Corrupted: { file_size: number; expected_min_size: number } };
+
+export interface ModelInfo {
+  name: string;
+  path: string;
+  size_mb: number;
+  accuracy: ModelAccuracy;
+  /** Measured word error rate, only comparable within `wer_set`. */
+  wer: number | null;
+  /** The eval set `wer` was measured on; never shown without it. */
+  wer_set: string;
+  speed: ProcessingSpeed;
+  status: ModelStatus;
+  description: string;
+  /** Can drive live recording without VAD segmentation. */
+  streaming: boolean;
+  /** The model's own advertised language codes, from its GGUF metadata. */
+  languages: string[];
+  /** Carries the "Recommended" pill; the picker lists every model regardless. */
+  recommended: boolean;
+  diarizes: boolean;
+}
+
+export interface ModelDownloadProgress {
+  modelName: string;
+  progress: number;
+}
+
+export interface HfModelItem {
+  id: string;
+  author?: string | null;
+  downloads: number;
+  likes: number;
+  pipeline_tag?: string | null;
+  tags: string[];
+  last_modified?: string | null;
+}
+
+export interface HfFileItem {
+  path: string;
+  size?: number | null;
+  type: string;
+}
+
+export type HardwareProfile = 'eco' | 'balanced' | 'max_quality';
+
+export interface HardwareProfileDetails {
+  id: HardwareProfile;
+  title: string;
+  badge: string;
+  description: string;
+  recommendedModel: string;
+  ramEstimate: string;
+  targetHardware: string;
+}
+
+export const HARDWARE_PROFILES: Record<HardwareProfile, HardwareProfileDetails> = {
+  eco: {
+    id: 'eco',
+    title: 'Eco / Low-Spec',
+    badge: 'Lightweight',
+    description: 'Ultra-ringan untuk laptop hemat daya, CPU dual/quad-core, atau RAM 4GB–8GB.',
+    recommendedModel: 'moonshine-streaming-tiny-q8',
+    ramEstimate: '< 150 MB RAM',
+    targetHardware: 'Low-end / Thin & Light laptop',
+  },
+  balanced: {
+    id: 'balanced',
+    title: 'Balanced',
+    badge: 'Standard',
+    description: 'Keseimbangan akurasi tinggi dan kecepatan untuk PC harian (RAM 8GB–16GB).',
+    recommendedModel: 'parakeet-tdt-0.6b-v3-q8',
+    ramEstimate: '~600 MB RAM',
+    targetHardware: 'Mid-range laptop / Desktop',
+  },
+  max_quality: {
+    id: 'max_quality',
+    title: 'Maximum Quality',
+    badge: 'High Accuracy',
+    description: 'Akurasi transkripsi tertinggi dengan model berukuran besar.',
+    recommendedModel: 'granite-speech-4.1-2b-plus-q8',
+    ramEstimate: '> 1.5 GB RAM',
+    targetHardware: 'High-spec PC / Dedicated GPU',
+  },
+};
+
+/**
+ * Human-readable name for a catalog entry.
+ *
+ * Derived rather than looked up: the catalog is generated from transcribe.cpp's
+ * model cards and holds ~86 entries, so a hand-maintained label map here would
+ * be one more thing to forget when the pinned rev moves. Entry names are
+ * `<variant>-<quant>` by construction.
+ */
+export function getModelLabel(modelName: string): string {
+  const match = /^(.*)-(q4|q8)$/.exec(modelName);
+  if (!match) return modelName;
+  return `${match[1]} (${match[2].toUpperCase()})`;
+}
+
+/**
+ * How this model behaves during live recording.
+ *
+ * Every catalog model can record live — batch-only families fall back to VAD
+ * segmentation with one decode per utterance. So this is a latency distinction,
+ * not a capability one: streaming models show text as it is spoken, batch models
+ * show a whole sentence once the speaker pauses.
+ */
+export function getModelUseTag(model: Pick<ModelInfo, 'streaming'>): string {
+  return model.streaming ? 'Live, as you speak' : 'Live, per sentence';
+}
+
+/**
+ * Ordering for the picker's sort control. Higher is better.
+ *
+ * Both scales are the three/four buckets the Rust catalog generator emits, not
+ * measurements: accuracy is a WER bucket that is not comparable across families
+ * (a Russian set vs. LibriSpeech), and speed is derived from file size. Good
+ * enough to order a list, not to claim model A beats model B.
+ */
+const ACCURACY_RANK: Record<ModelAccuracy, number> = { High: 3, Good: 2, Decent: 1 };
+const SPEED_RANK: Record<ProcessingSpeed, number> = {
+  'Very Fast': 4,
+  Fast: 3,
+  Medium: 2,
+  Slow: 1,
+};
+
+export type ModelSort = 'catalog' | 'quality' | 'speed' | 'size';
+
+export const MODEL_SORT_LABELS: Record<ModelSort, string> = {
+  catalog: 'Recommended',
+  quality: 'Quality',
+  speed: 'Speed',
+  size: 'Smallest first',
+};
+
+type SortableModel = Pick<ModelInfo, 'accuracy' | 'speed' | 'size_mb'>;
+
+/**
+ * Sorts a copy. `catalog` is the Rust catalog's own order (live-capable first),
+ * and because Array.sort is stable it is also the tiebreak for every other mode —
+ * so equally-ranked rows never shuffle between renders.
+ */
+export function sortModels<T extends SortableModel>(models: T[], sort: ModelSort): T[] {
+  if (sort === 'catalog') return models;
+  const compare: Record<Exclude<ModelSort, 'catalog'>, (a: T, b: T) => number> = {
+    quality: (a, b) => ACCURACY_RANK[b.accuracy] - ACCURACY_RANK[a.accuracy],
+    speed: (a, b) => SPEED_RANK[b.speed] - SPEED_RANK[a.speed],
+    size: (a, b) => a.size_mb - b.size_mb,
+  };
+  return [...models].sort(compare[sort]);
+}
+
+export function getModelIcon(accuracy: ModelAccuracy): string {
+  switch (accuracy) {
+    case 'High':
+      return '🎯';
+    case 'Good':
+      return '✨';
+    default:
+      return '⚡';
+  }
+}
+
+export function getStatusColor(status: ModelStatus): string {
+  if (status === 'Available') return 'text-brand';
+  if (status === 'Missing') return 'text-ink-faint';
+  if (typeof status === 'object' && 'Downloading' in status) return 'text-info-ink';
+  return 'text-danger-ink';
+}
+
+export function formatFileSize(sizeMb: number): string {
+  return sizeMb >= 1024 ? `${(sizeMb / 1024).toFixed(1)} GB` : `${sizeMb} MB`;
+}
+
+export function isDownloading(status: ModelStatus): boolean {
+  return typeof status === 'object' && 'Downloading' in status;
+}
+
+/**
+ * MB on disk when a model is truncated, or null when it is not. The engine
+ * flags any file under 90% of its catalog size as `Corrupted`; that row is
+ * neither usable nor missing, so it needs its own actions rather than falling
+ * through to "not downloaded".
+ *
+ * Decimal MB, matching how the catalog's `size_mb` was derived.
+ */
+export function corruptedSizeMb(status: ModelStatus): number | null {
+  return typeof status === 'object' && 'Corrupted' in status
+    ? Math.round(status.Corrupted.file_size / 1_000_000)
+    : null;
+}
+
+export function downloadProgress(status: ModelStatus): number {
+  return typeof status === 'object' && 'Downloading' in status
+    ? status.Downloading.progress
+    : 0;
+}
+
+export class TranscribeAPI {
+  static async init(): Promise<void> {
+    await invoke('transcribe_init');
+  }
+
+  static async getAvailableModels(): Promise<ModelInfo[]> {
+    return await invoke('transcribe_get_available_models');
+  }
+
+  static async loadModel(modelName: string): Promise<void> {
+    await invoke('transcribe_load_model', { modelName });
+  }
+
+  static async getCurrentModel(): Promise<string | null> {
+    return await invoke('transcribe_get_current_model');
+  }
+
+  static async isModelLoaded(): Promise<boolean> {
+    return await invoke('transcribe_is_model_loaded');
+  }
+
+  static async transcribeAudio(audioData: number[], language?: string): Promise<string> {
+    return await invoke('transcribe_transcribe_audio', { audioData, language });
+  }
+
+  static async getModelsDirectory(): Promise<string> {
+    return await invoke('transcribe_get_models_directory');
+  }
+
+  static async downloadModel(modelName: string): Promise<void> {
+    await invoke('transcribe_download_model', { modelName });
+  }
+
+  static async cancelDownload(modelName: string): Promise<void> {
+    await invoke('transcribe_cancel_download', { modelName });
+  }
+
+  static async deleteCorruptedModel(modelName: string): Promise<void> {
+    await invoke('transcribe_delete_corrupted_model', { modelName });
+  }
+
+  static async hasAvailableModels(): Promise<boolean> {
+    return await invoke('transcribe_has_available_models');
+  }
+
+  static async validateModelReady(): Promise<string> {
+    return await invoke('transcribe_validate_model_ready');
+  }
+
+  static async openModelsFolder(): Promise<void> {
+    await invoke('open_models_folder');
+  }
+
+  static async searchHf(query: string, limit?: number): Promise<HfModelItem[]> {
+    return await invoke('transcribe_search_hf', { query, limit });
+  }
+
+  static async getHfRepoFiles(repo: string): Promise<HfFileItem[]> {
+    return await invoke('transcribe_get_hf_repo_files', { repo });
+  }
+
+  static async downloadHfModel(repo: string, filename: string, displayName?: string): Promise<void> {
+    await invoke('transcribe_download_hf_model', { repo, filename, displayName });
+  }
+
+  static async importLocalModel(sourcePath: string): Promise<string> {
+    return await invoke('transcribe_import_local_model', { sourcePath });
+  }
+}

@@ -1,0 +1,469 @@
+/* Hallmark · genre: modern-minimal · macrostructure: Workbench
+ * nav: N3 side-rail · design-system: DESIGN.md · designed-as-app
+ * Token values are owned by DESIGN.md, not by a Hallmark theme.
+ */
+
+@import "tailwindcss";
+
+/* The token layer below and the whole theme live in tailwind.config.js, which
+   DESIGN.md owns. Tailwind 4 reads that JS config through @config, so the
+   design system did not have to be rewritten as CSS @theme to move versions. */
+@config "../../tailwind.config.js";
+
+/* ===========================================================================
+   NoteFlow — token layer
+   Source of truth for the visual system. See /DESIGN.md.
+
+   Colors are stored as bare OKLCH *components* (`L C H`) rather than full
+   color functions so Tailwind's alpha modifiers (`bg-brand/40`) work. In raw
+   CSS always wrap them: `color: oklch(var(--ink))`.
+   =========================================================================== */
+
+@layer base {
+  :root {
+    /* --- neutrals · light --------------------------------------------- */
+    --bg: 1 0 0;
+    --panel: 0.976 0.004 110;
+    --elevated: 1 0 0;
+    --sunken: 0.968 0.005 110;
+    --border-c: 0.912 0.006 110;
+    --border-strong: 0.855 0.008 110;
+
+    /* Three tiers, all of which clear AA (4.5:1) against bg, panel AND sunken.
+       An "only for large text" tier is a footgun in a codebase this size —
+       every ramp step here is safe for body copy. */
+    --ink: 0.215 0.013 110;
+    --ink-muted: 0.46 0.014 110;
+    --ink-faint: 0.54 0.012 110;
+
+    /* --- brand · light -------------------------------------------------
+       Deep olive. Carries white text. Doubles as the success color. */
+    --brand: 0.365 0.082 110;
+    --brand-hover: 0.315 0.078 110;
+    --brand-ink: 1 0 0; /* text ON a brand fill */
+    --brand-soft: 0.955 0.022 110;
+    --brand-soft-ink: 0.33 0.075 110;
+    --ring-c: 0.5 0.1 110;
+
+    /* --- signal · light ------------------------------------------------
+       Red is not decoration. Live capture and destructive actions only. */
+    --danger: 0.545 0.205 25;
+    --danger-hover: 0.485 0.2 25;
+    --danger-ink: 0.47 0.19 25;
+    --danger-soft: 0.962 0.022 25;
+
+    --warn: 0.72 0.15 72;
+    --warn-ink: 0.47 0.11 72;
+    --warn-soft: 0.966 0.03 72;
+
+    --info: 0.52 0.115 262;
+    --info-ink: 0.52 0.115 262;
+    --info-soft: 0.962 0.018 262;
+
+    /* --- elevation · light --------------------------------------------- */
+    --shadow-pop: 0 1px 2px oklch(0.2 0.01 110 / 0.06),
+      0 4px 12px oklch(0.2 0.01 110 / 0.08);
+    --shadow-float: 0 2px 4px oklch(0.2 0.01 110 / 0.06),
+      0 12px 32px oklch(0.2 0.01 110 / 0.12);
+    --scrim: 0.215 0.013 110;
+
+    /* --- shape ---------------------------------------------------------- */
+    --r-sm: 4px;
+    --r-md: 6px;
+    --r-lg: 10px;
+    --r-xl: 14px;
+    --radius: var(--r-lg); /* shadcn compat */
+
+    /* --- motion --------------------------------------------------------- */
+    --dur-fast: 120ms;
+    --dur: 180ms;
+    --dur-slow: 260ms;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* --- layout --------------------------------------------------------- */
+    --measure: 68ch;
+    /* Pane defaults. A drag overrides these on the root element (see
+       lib/panes.ts) and a double-click on a divider removes the override, so
+       the defaults have to live here and nowhere else. */
+    --rail-w: 19rem;
+    --rail-w-collapsed: 3.5rem;
+    --pane-transcript: 22.5rem;
+    /* One left axis for the rail. Every zone insets by the gutter and every
+       row pads by it again, so icons land on a single vertical line at
+       2×gutter and labels at 2×gutter + icon + gap. Available as `px-gutter`.
+       Changing this moves the whole rail together — that is the point. */
+    --rail-gutter: 0.5rem;
+    /* Live width of the sidebar rail — collapse state and the 40vw ceiling
+       already applied. AppShell writes this; the rail itself, the recording
+       transport and the overlays all read it instead of redoing the math. */
+    --rail: var(--rail-w);
+
+    /* --- z-index -------------------------------------------------------- */
+    --z-sticky: 200;
+    --z-rail: 300;
+    --z-overlay: 400;
+    --z-modal: 500;
+    /* Above modal, not below it. Select, dropdown and popover all portal to
+       <body>, so a menu opened from inside a dialog is a sibling of it — at 100
+       it painted behind the dialog panel, which is why the retranscribe
+       language and model pickers looked frozen. A transient layer belongs above
+       whatever opened it. */
+    --z-dropdown: 550;
+    --z-toast: 600;
+    --z-tooltip: 700;
+
+    /* --- shadcn compat -------------------------------------------------
+       Existing primitives in components/ui/* reference these names. Mapping
+       them here means the whole primitive layer inherits the redesign
+       without being rewritten. Do not use these names in new code. */
+    --background: var(--bg);
+    --foreground: var(--ink);
+    --card: var(--elevated);
+    --card-foreground: var(--ink);
+    --popover: var(--elevated);
+    --popover-foreground: var(--ink);
+    --primary: var(--brand);
+    --primary-foreground: var(--brand-ink);
+    --secondary: var(--sunken);
+    --secondary-foreground: var(--ink);
+    --muted: var(--sunken);
+    --muted-foreground: var(--ink-muted);
+    --accent: var(--brand-soft);
+    --accent-foreground: var(--brand-soft-ink);
+    --destructive: var(--danger);
+    --destructive-foreground: 1 0 0;
+    --border: var(--border-c);
+    --input: var(--border-strong);
+    --ring: var(--ring-c);
+  }
+
+  .dark {
+    --bg: 0.155 0.004 110;
+    --panel: 0.185 0.005 110;
+    --elevated: 0.225 0.006 110;
+    --sunken: 0.125 0.004 110;
+    --border-c: 0.285 0.007 110;
+    --border-strong: 0.37 0.009 110;
+
+    --ink: 0.945 0.006 110;
+    --ink-muted: 0.72 0.011 110;
+    --ink-faint: 0.625 0.01 110; /* clears 4.5:1 even on --elevated, the lightest dark surface */
+
+    /* Brand flips polarity: bright sage that takes DARK text. */
+    --brand: 0.8 0.115 110;
+    --brand-hover: 0.855 0.12 110;
+    --brand-ink: 0.16 0.03 110;
+    --brand-soft: 0.255 0.032 110;
+    --brand-soft-ink: 0.845 0.1 110;
+    --ring-c: 0.8 0.115 110;
+
+    /* Held at L .55 so white text still clears 4.5:1 on the fill. */
+    --danger: 0.55 0.21 25;
+    --danger-hover: 0.61 0.205 25;
+    --danger-ink: 0.72 0.16 25;
+    --danger-soft: 0.245 0.055 25;
+
+    --warn: 0.78 0.145 72;
+    --warn-ink: 0.82 0.13 72;
+    --warn-soft: 0.245 0.045 72;
+
+    --info: 0.66 0.13 262;
+    --info-ink: 0.76 0.115 262;
+    --info-soft: 0.245 0.045 262;
+
+    --shadow-pop: 0 1px 2px oklch(0 0 0 / 0.4), 0 4px 12px oklch(0 0 0 / 0.36);
+    --shadow-float: 0 2px 4px oklch(0 0 0 / 0.4), 0 12px 32px oklch(0 0 0 / 0.48);
+    --scrim: 0.08 0.004 110;
+
+    --destructive-foreground: 1 0 0;
+  }
+
+  /* Honour a system/user request for more contrast in both themes. */
+  @media (prefers-contrast: more) {
+    :root {
+      --ink-muted: 0.38 0.014 110;
+      --ink-faint: 0.44 0.012 110;
+      --border-c: 0.78 0.008 110;
+      --border-strong: 0.62 0.01 110;
+    }
+
+    .dark {
+      --ink-muted: 0.84 0.011 110;
+      --ink-faint: 0.74 0.01 110;
+      --border-c: 0.42 0.009 110;
+      --border-strong: 0.56 0.011 110;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    height: 100%;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Titles set tight and balanced; prose avoids orphans. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.011em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* One focus treatment for the entire app. Keyboard only. */
+  :focus-visible {
+    outline: 2px solid oklch(var(--ring-c));
+    outline-offset: 2px;
+    border-radius: var(--r-sm);
+  }
+
+  /* Radix and most primitives manage their own focus; suppress the double
+     ring where a component already draws one. */
+  [data-radix-focus-guard]:focus-visible {
+    outline: none;
+  }
+
+  ::selection {
+    background: oklch(var(--brand-soft));
+    color: oklch(var(--brand-soft-ink));
+  }
+
+  /* Tauri window drag regions */
+  .titlebar {
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+
+  .no-drag {
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
+}
+
+@layer components {
+  /* Prose measure — transcript and summary both respect it. */
+  .measure {
+    max-width: var(--measure);
+  }
+
+  /* Machine facts: timestamps, model ids, device names, durations. */
+  .readout {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "zero" 1;
+    letter-spacing: -0.01em;
+  }
+
+  /* Skeletons — used instead of spinners inside content areas. */
+  .skeleton {
+    background: oklch(var(--ink) / 0.07);
+    border-radius: var(--r-sm);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@layer utilities {
+  /* .custom-scrollbar is a legacy alias several components still reference.
+     It is aliased by selector rather than @apply: @apply only ever copied the
+     two declarations below, never the ::-webkit-scrollbar rules, so the alias
+     silently missed the thumb styling. Tailwind 4 rejects @apply of a
+     non-@utility class anyway. */
+  .scrollbar-slim,
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: oklch(var(--ink) / 0.2) transparent;
+  }
+
+  .scrollbar-slim::-webkit-scrollbar,
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  .scrollbar-slim::-webkit-scrollbar-track,
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-slim::-webkit-scrollbar-thumb,
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: oklch(var(--ink) / 0.16);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+
+  .scrollbar-slim::-webkit-scrollbar-thumb:hover,
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: oklch(var(--ink) / 0.3);
+    background-clip: content-box;
+  }
+}
+
+/* ===========================================================================
+   Keyframes. Every animation below has a reduced-motion answer at the bottom
+   of this file.
+   =========================================================================== */
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* The one place a "breathing" animation is allowed: it reports that capture
+   is live. Paired with a text label and an elapsed timer, never color alone. */
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.86);
+  }
+}
+
+.animate-live {
+  animation: live-pulse 1.8s var(--ease) infinite;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in var(--dur) var(--ease);
+}
+
+/* A transcript segment arriving. Reports state (new content), so it stays. */
+@keyframes segment-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-segment-in {
+  animation: segment-in var(--dur) var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Reduced motion must not remove information. The live dot stops pulsing
+     but stays fully opaque, and the level meter renders a static readout
+     (see AudioLevelMeter). */
+  .animate-live {
+    animation: none;
+    opacity: 1;
+  }
+
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* ===========================================================================
+   Third-party surface overrides
+   =========================================================================== */
+
+/* BlockNote (summary editor) — let the parent own width and scrolling, and
+   inherit our type and color instead of shipping its own. */
+.bn-container,
+.bn-editor {
+  width: 100% !important;
+  max-width: none !important;
+  overflow: visible !important;
+  background: transparent !important;
+  font-family: var(--font-serif), ui-serif, Georgia, serif !important;
+}
+
+/* BlockNote ships a 54px gutter on both sides. The left one is real estate —
+   the drag and insert handles live in it — but the right one holds nothing,
+   and stacked on the panel's own inset it cost the document 156px of measure.
+   Keep the left, trim the right; the panel contributes no horizontal padding
+   of its own, so the summary now runs the full width of its pane. */
+.bn-editor {
+  padding-inline: 3.375rem 1.5rem !important;
+}
+
+.bn-container {
+  --bn-colors-editor-background: transparent;
+  --bn-colors-editor-text: oklch(var(--ink));
+  --bn-colors-menu-background: oklch(var(--elevated));
+  --bn-colors-menu-text: oklch(var(--ink));
+  --bn-colors-tooltip-background: oklch(var(--elevated));
+  --bn-colors-tooltip-text: oklch(var(--ink));
+  --bn-colors-hovered-background: oklch(var(--sunken));
+  --bn-colors-hovered-text: oklch(var(--ink));
+  --bn-colors-selected-background: oklch(var(--brand-soft));
+  --bn-colors-selected-text: oklch(var(--brand-soft-ink));
+  --bn-colors-disabled-background: oklch(var(--sunken));
+  --bn-colors-disabled-text: oklch(var(--ink-faint));
+  --bn-colors-border: oklch(var(--border-c));
+  --bn-colors-side-menu: oklch(var(--ink-faint));
+  --bn-font-family: var(--font-serif), ui-serif, Georgia, serif;
+  --bn-border-radius: var(--r-md);
+}
+
+.ProseMirror {
+  overflow: visible !important;
+}
+
+.bn-block-outer {
+  max-width: 100% !important;
+}
+
+.bn-default-styles {
+  max-width: none !important;
+}
+
+[data-node-type] {
+  overflow: visible !important;
+}
