@@ -1,4 +1,5 @@
 <div align="center">
+  <img src="frontend/src-tauri/icons/128x128.png" width="72" height="72" alt="NoteFlow">
   <h1>NoteFlow</h1>
   <p><strong>Lightweight, local meeting recorder and speech transcription app</strong></p>
   <p>

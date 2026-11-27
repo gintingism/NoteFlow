@@ -5,9 +5,9 @@ import { About } from './About';
 import { cn } from '@/lib/utils';
 
 /**
- * Noteflow brand mark: A continuous geometric wave forming an "N" monogram
- * and an audio pulse waveform with a central live recording core.
- * The core illuminates in red when recording is active.
+ * NoteFlow brand mark: A geometric "N" monogram on a 24x24 grid where the
+ * top-right terminal doubles as the live recording signal dot.
+ * Idle: brand olive/sage. Recording: signal red with live pulse.
  */
 export function Mark({
   live = false,
@@ -24,18 +24,18 @@ export function Mark({
       className={cn('h-5 w-5', className)}
     >
       <path
-        d="M5.5 19V5C5.5 5 7.5 11 12 12.5C16.5 14 18.5 19 18.5 19V5"
+        d="M5.5 18.5V5.5L18.5 18.5V11.2"
         stroke="currentColor"
         strokeWidth={2.6}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <circle
-        cx={12}
-        cy={12.5}
-        r={2.8}
-        className={cn(live ? 'fill-danger animate-live' : 'fill-brand')}
-        style={{ transformOrigin: '12px 12.5px' }}
+        cx={18.5}
+        cy={5.5}
+        r={2.1}
+        className={cn(live ? 'fill-danger animate-live' : 'fill-current')}
+        style={{ transformOrigin: '18.5px 5.5px' }}
       />
     </svg>
   );
@@ -49,7 +49,7 @@ export function Wordmark({ className }: { className?: string }) {
         className
       )}
     >
-      Noteflow
+      NoteFlow
     </span>
   );
 }
@@ -66,7 +66,7 @@ const Logo = React.forwardRef<HTMLButtonElement, LogoProps>(
       <DialogTrigger asChild>
         <button
           ref={ref}
-          title="About Noteflow"
+          title="About NoteFlow"
           className={cn(
             'group flex items-center rounded-md text-ink transition-colors duration-fast',
             'hover:bg-ink/5 active:bg-ink/10',
@@ -77,12 +77,12 @@ const Logo = React.forwardRef<HTMLButtonElement, LogoProps>(
         >
           <Mark live={live} className="h-4 w-4 shrink-0 text-brand" />
           {!isCollapsed && <Wordmark className="text-base" />}
-          <VisuallyHidden>About Noteflow</VisuallyHidden>
+          <VisuallyHidden>About NoteFlow</VisuallyHidden>
         </button>
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         <VisuallyHidden>
-          <DialogTitle>About Noteflow</DialogTitle>
+          <DialogTitle>About NoteFlow</DialogTitle>
         </VisuallyHidden>
         <About />
       </DialogContent>
