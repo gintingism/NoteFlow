@@ -22,7 +22,7 @@ struct AudioMixerRingBuffer {
     system_buffer: VecDeque<f32>,
     window_size_samples: usize,  // Fixed mixing window (e.g., 50ms)
     max_buffer_size: usize,  // Safety limit (e.g., 100ms)
-    // ponytail: rate diagnostics. The two streams are supposed to deliver
+    // Note: rate diagnostics. The two streams are supposed to deliver
     // `sample_rate` samples per second each; when one doesn't, the mix drifts.
     // Padding is now only applied to streams that have gone silent, so any
     // padding here means a stream stalled or never started.
@@ -343,7 +343,7 @@ pub struct AudioCapture {
     // EBU R128 normalizer for microphone audio (per-device, stateful)
     normalizer: Arc<std::sync::Mutex<Option<LoudnessNormalizer>>>,
     // Note: Using global recording timestamp for synchronization
-    // ponytail: capture-callback health. Says whether a stream that delivers
+    // Note: capture-callback health. Says whether a stream that delivers
     // below its nominal rate is being starved by the device or by us blowing
     // the callback deadline.
     started: std::time::Instant,

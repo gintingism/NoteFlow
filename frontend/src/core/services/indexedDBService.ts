@@ -31,7 +31,7 @@ export interface StoredTranscript {
 
 class IndexedDBService {
   private db: IDBDatabase | null = null;
-  // ponytail: renamed without migrating LegacyRecoveryDB. It only holds
+  // Note: renamed without migrating LegacyRecoveryDB. It only holds
   // transcripts between a crash and the next successful save, so the worst case
   // is one unrecovered session for a user who crashed right before upgrading.
   private readonly DB_NAME = 'NoteFlowRecoveryDB';

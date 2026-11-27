@@ -216,7 +216,7 @@ pub fn get_available_models() -> Vec<ModelDef> {
             template: "gemma4".to_string(),
             download_url: "https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_0.gguf".to_string(),
             size_mb: 2710,
-            // ponytail: 8192 rather than the 32768 the model supports. The sidecar
+            // Note: 8192 rather than the 32768 the model supports. The sidecar
             // builds a fresh context per request, so n_ctx is paid on every live
             // audio segment. Raise it if summary chunking becomes the bottleneck.
             context_size: 8192,

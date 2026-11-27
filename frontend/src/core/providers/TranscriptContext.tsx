@@ -157,7 +157,7 @@ export function TranscriptProvider({ children }: { children: ReactNode }) {
   // effect below on purpose: partials are never ordered, deduped or persisted,
   // and the empty string Rust sends at stream end is the clear signal.
   //
-  // ponytail: the payload's `revision` is ignored — every partial is emitted
+  // Note: the payload's `revision` is ignored — every partial is emitted
   // from one blocking thread, so they arrive in order. Guard on it if
   // out-of-order flicker ever shows up.
   useEffect(() => {

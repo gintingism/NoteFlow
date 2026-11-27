@@ -362,7 +362,7 @@ impl TranscribeEngine {
 
     /// One-shot transcription for import / retranscription.
     ///
-    /// ponytail: shares the live path's Model, so this returns Error::Busy if a
+    /// Note: shares the live path's Model, so this returns Error::Busy if a
     /// recording stream is active. Give the batch path its own `Model::load`
     /// (~300ms) if importing during a recording ever needs to work.
     pub async fn transcribe_batch(

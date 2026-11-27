@@ -16,7 +16,7 @@ pub(crate) fn summary_model_priority(model_name: &str) -> u8 {
     }
 }
 
-// ponytail: everyone gets the small tier. Was a RAM check that handed >=16GB
+// Note: everyone gets the small tier. Was a RAM check that handed >=16GB
 // machines E4B, but that made first launch a 5.3 GiB download for half the users
 // and split the "which model do I have" story in two. Bring the tiering back if
 // summary quality complaints show up.

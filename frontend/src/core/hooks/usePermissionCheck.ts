@@ -81,7 +81,7 @@ export function usePermissionCheck() {
   // page.tsx, so a single failed probe used to hide the Start recording button
   // until the user manually reloaded the window.
   //
-  // ponytail: fixed 1s backoff, 5 tries. If a machine is still reporting no mic
+  // Note: fixed 1s backoff, 5 tries. If a machine is still reporting no mic
   // after 5s that's a real missing-mic state — PermissionWarning's Recheck
   // button covers it from there.
   useEffect(() => {

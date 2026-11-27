@@ -22,7 +22,7 @@ const NUDGE_LABEL: &str = "nudge";
 /// microphone path can afford to check every second and appear the moment a
 /// call is joined.
 ///
-/// ponytail: a property listener would be instant rather than within a second,
+/// Note: a property listener would be instant rather than within a second,
 /// but it binds to one device — plugging in AirPods as you join changes the
 /// default input and the listener would be watching the wrong one. Re-reading
 /// the current default each tick follows the switch for free. Revisit only if
@@ -40,7 +40,7 @@ const DISMISS_AFTER_SECS: u64 = 20;
 /// says a call started. Elsewhere it is also the trigger, with the ceiling
 /// described above: an app that was already running cannot appear.
 ///
-/// ponytail: Slack and Discord are deliberately absent — they run all day, so
+/// Note: Slack and Discord are deliberately absent — they run all day, so
 /// "just appeared" never fires for them, and on macOS they would misname a
 /// call. Browser-based Meet is invisible to this table entirely; on macOS the
 /// microphone still catches it, and the card just says "Something".
@@ -152,7 +152,7 @@ impl Trigger {
     /// the microphone had it before we looked, so there is nothing to nudge
     /// about — and it is why this never fires repeatedly during one call.
     ///
-    /// ponytail: any microphone user trips this, not just meeting apps —
+    /// Note: any microphone user trips this, not just meeting apps —
     /// dictation and Voice Memos included. Distinguishing them needs
     /// per-process microphone access, which macOS exposes no public API for.
     fn poll(&mut self) -> Option<String> {
@@ -279,7 +279,7 @@ fn show_nudge<R: Runtime>(app: &AppHandle<R>, headline: &str) {
         }
     };
 
-    // ponytail: bottom-right of the primary monitor. A multi-monitor user gets
+    // Note: bottom-right of the primary monitor. A multi-monitor user gets
     // it on the primary, not on the screen holding the call — cursor-relative
     // placement is the upgrade if that annoys.
     if let Ok(Some(monitor)) = window.primary_monitor() {

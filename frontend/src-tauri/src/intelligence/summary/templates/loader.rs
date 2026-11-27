@@ -8,7 +8,7 @@ use std::sync::RwLock;
 // Global storage for the bundled templates directory path
 static BUNDLED_TEMPLATES_DIR: Lazy<RwLock<Option<PathBuf>>> = Lazy::new(|| RwLock::new(None));
 
-// ponytail: override for the custom templates dir, so the save/delete tests don't
+// Note: override for the custom templates dir, so the save/delete tests don't
 // write into the real user data directory. Nothing in the app sets it.
 static CUSTOM_TEMPLATES_DIR: Lazy<RwLock<Option<PathBuf>>> = Lazy::new(|| RwLock::new(None));
 

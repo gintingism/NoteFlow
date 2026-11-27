@@ -104,7 +104,7 @@ export function SummaryTemplateSettings() {
   };
 
   const remove = async ({ id, name, builtin }: TemplateInfo) => {
-    // ponytail: native confirm — a bespoke dialog for two destructive buttons isn't worth it.
+    // Note: native confirm — a bespoke dialog for two destructive buttons isn't worth it.
     const message = builtin
       ? `Reset "${name}" to the version shipped with the app? Your changes to it will be lost.`
       : `Delete "${name}"? This cannot be undone.`;

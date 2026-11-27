@@ -1,126 +1,35 @@
-# Installing Noteflow
+# Installing NoteFlow
 
-Prebuilt installers are on the [Releases page](https://github.com/gintingism/NoteFlow/releases) or downloadable directly as build artifacts from [GitHub Actions](https://github.com/gintingism/NoteFlow/actions/workflows/build-windows.yml).
+Download the latest installer for your operating system from [GitHub Releases](https://github.com/gintingism/NoteFlow/releases) or the latest workflow artifact in [GitHub Actions](https://github.com/gintingism/NoteFlow/actions).
 
-| Platform | File |
-| --- | --- |
-| macOS (Apple Silicon) | `noteflow_<version>_aarch64.dmg` |
-| Windows (x64) | `noteflow_<version>_x64-setup.exe` |
-| Linux | `.deb` / `.rpm` / `.AppImage` |
+## Windows (x64)
 
-NoteFlow is **not code-signed**, so both macOS and Windows will stop you
-the first time you open it. Nothing is wrong with the download — the operating
-system is telling you it cannot identify the publisher. Every release is built
-in public by [GitHub Actions](../.github/workflows/release.yml) from this
-repository, and ships a `SHA256SUMS` file you can check against
-([how](#verifying-your-download)).
+1. Download and extract `noteflow-windows-x64-release-<version>.zip`, or download the `.exe` / `.msi` installer directly.
+2. If Windows SmartScreen warns about an unsigned publisher, select **More info** and then **Run anyway**.
+3. Launch **NoteFlow** and select a hardware preset (Eco, Balanced, or Quality) under **Settings > Transcription**.
 
-You only do this once. Updates are downloaded and verified by the app itself
-against a signing key, so they install without any of the steps below.
+## macOS (Apple Silicon)
 
-## macOS
+1. Open the `.dmg` archive and drag **NoteFlow** into **Applications**.
+2. Because builds are ad-hoc signed, clear the quarantine attribute if macOS blocks the first launch:
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/NoteFlow.app
+   ```
+3. Grant Microphone and Screen & System Audio Recording permissions when prompted.
 
-### Homebrew
+## Linux (x64)
 
-```bash
-brew install --cask --no-quarantine gintingism/tap/noteflow
-```
-
-`--no-quarantine` is what skips the warning. `brew upgrade` works normally
-afterwards.
-
-### From the .dmg
-
-1. Open the `.dmg` and drag **noteflow** to Applications.
-2. Open it. macOS says it cannot be opened because Apple cannot check it for
-   malicious software.
-3. Open **System Settings → Privacy & Security**, scroll to the bottom, and
-   click **Open Anyway** next to the NoteFlow entry.
-4. Confirm with **Open**, then enter your admin password.
-
-> Older guides tell you to right-click the app and choose Open. That stopped
-> working in macOS 15 Sequoia — the Privacy & Security panel is now the only
-> route.
-
-Or do the same thing in one command:
+Install the package format for your distribution:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/noteflow.app
+# Debian / Ubuntu
+sudo dpkg -i noteflow_<version>_amd64.deb
+
+# AppImage
+chmod +x NoteFlow_<version>_amd64.AppImage
+./NoteFlow_<version>_amd64.AppImage
 ```
 
-Then open the app normally. macOS will ask for microphone and screen-recording
-permission on first launch — it needs both, screen recording is how it captures
-the audio of the other people in the call.
+## macOS Bluetooth playback note
 
-### If it stops hearing you after an update
-
-Unsigned apps have no stable identity, so macOS occasionally loses track of
-permissions it already granted — the toggle in Settings still looks enabled but
-the app is refused. Reset it and grant again:
-
-```bash
-tccutil reset ScreenCapture com.noteflow.app
-tccutil reset Microphone com.noteflow.app
-```
-
-Re-enable both in **System Settings → Privacy & Security**, then fully quit and
-reopen the app.
-
-## Windows
-
-### From the installer
-
-1. Run `noteflow_<version>_x64-setup.exe`.
-2. Windows shows **"Windows protected your PC"**.
-3. Click **More info**, then **Run anyway**.
-
-Or clear the download flag first and skip the warning entirely:
-
-```powershell
-Unblock-File .\noteflow_1.3.0_x64-setup.exe
-```
-
-### Scoop
-
-```powershell
-scoop bucket add noteflow https://github.com/gintingism/NoteFlow
-scoop install noteflow
-```
-
-### If Windows refuses outright
-
-If you see **"Smart App Control has blocked this app"** rather than the usual
-warning, there is no per-app override — Smart App Control only permits signed
-or already-reputable software. Turning it off is a system-wide change we would
-rather you not make on our account; [build from
-source](BUILDING.md) instead, or wait until we ship signed installers.
-
-The same applies to a work machine whose administrator has locked app
-installation down. Ask them to allow it rather than working around it.
-
-## Linux
-
-```bash
-sudo dpkg -i noteflow_<version>_amd64.deb   # Debian, Ubuntu
-sudo rpm -i noteflow-<version>.x86_64.rpm   # Fedora, RHEL
-chmod +x noteflow_<version>_amd64.AppImage  # anything else
-```
-
-No signature prompts here. See [building_in_linux.md](building_in_linux.md) if
-you would rather build it.
-
-## Verifying your download
-
-Every release includes `SHA256SUMS`. Download it next to your installer and
-check that the hashes match:
-
-```bash
-# macOS, Linux
-shasum -a 256 -c SHA256SUMS --ignore-missing
-```
-
-```powershell
-# Windows
-(Get-FileHash .\noteflow_1.3.0_x64-setup.exe -Algorithm SHA256).Hash.ToLower()
-# compare against the matching line in SHA256SUMS
-```
+When playing back 48 kHz recordings on macOS while Bluetooth headphones are connected in Hands-Free Profile (HFP), macOS may downsample playback audio. Use wired headphones or built-in speakers when reviewing recordings on macOS.

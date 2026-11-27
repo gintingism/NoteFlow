@@ -1,41 +1,30 @@
-# System Architecture
+# NoteFlow Architecture
 
-NoteFlow is a self-contained desktop application built with [Tauri](https://tauri.app/). It combines a Rust-based backend with a Next.js frontend into a single, efficient, and cross-platform application.
+NoteFlow is a cross-platform desktop application built with Tauri 2 (Rust backend) and Next.js 16 (React + TypeScript frontend).
 
-## High-Level Architecture Diagram
+## Frontend (`frontend/src/`)
 
-```mermaid
-graph TD
-    subgraph User Interface
-        A[Next.js Frontend]
-    end
+The UI uses a layered feature-first structure with path aliases defined in `frontend/tsconfig.json`:
 
-    subgraph "Core Logic (Rust)"
-        B[Tauri Core]
-        C[Audio Engine]
-        D[Transcription Engine]
-        E[Database]
-        F[Summary Engine]
-    end
+- `@core/*` (`src/core/`) — Shared state providers, hooks, Tauri IPC services, config, constants, utilities, and TypeScript definitions.
+- `@shell/*` (`src/shell/`) — Application frame (`StudioFrame`), sticky `WorkspaceHeader`, resizable `NavigationRail`, `BrandMark`, and `AboutDialog`.
+- `@features/*` (`src/features/`) — Independent product domains: `meetings`, `summary`, `editor`, `onboarding`, `import-audio`, `database-import`, and `recovery`.
+- `@ui/*` (`src/ui/`) — Base accessible Radix/Tailwind primitives driven by the Warm Paper & Terracotta OKLCH tokens in `src/app/globals.css`.
 
-    A -- Tauri Commands --> B
-    B -- Manages --> C
-    B -- Manages --> D
-    B -- Manages --> E
-    B -- Manages --> F
-```
+## Rust Backend (`frontend/src-tauri/src/`)
 
-## Component Details
+The native core is split into five domain modules plus IPC wiring:
 
-### Frontend (Next.js)
+- `capture/` — OS audio capture (`audio/` via WASAPI loopback on Windows, Core Audio on macOS, PulseAudio/PipeWire on Linux) and meeting app detection (`call_detector.rs`).
+- `intelligence/` — Local speech-to-text (`stt/` powered by `transcribe.cpp` + Hugging Face GGUF hub) and local/cloud meeting summarization (`summary/` + bundled `llama-helper` sidecar).
+- `providers/` — Optional LLM provider clients (`ollama`, `openai`, `anthropic`, `groq`, `openrouter`).
+- `storage/` — Local SQLite database (`database/` with `sqlx` migrations), user configuration (`config.rs`), and onboarding state (`onboarding.rs`).
+- `desktop/` — Native OS shell integration (`tray.rs`, `notifications/`, `console_utils/`).
+- `api/` — Tauri command handlers exposed to the frontend.
 
-*   Provides the user interface for managing meetings, displaying transcriptions, and configuring the application.
-*   Communicates with the Rust core through Tauri's command system.
+## Data flow
 
-### Backend (Rust Core)
-
-*   **Tauri Core:** The heart of the application, responsible for managing the window, handling events, and exposing the Rust core to the frontend.
-*   **Audio Engine:** Captures audio from the microphone and system, processes it, and prepares it for transcription.
-*   **Transcription Engine:** Uses local speech-to-text models (Whisper or Parakeet) to transcribe the captured audio. It can be accelerated with a GPU.
-*   **Database:** A local SQLite database that stores meeting metadata, transcripts, and summaries.
-*   **Summary Engine:** Generates meeting summaries using various Large Language Models (LLMs), including local models via Ollama.
+1. `capture/audio` records microphone and system audio streams, normalizes loudness, and resamples to 16 kHz.
+2. `intelligence/stt` decodes audio chunks locally into timestamped transcript segments emitted over Tauri events.
+3. `storage/database` saves meetings, transcripts, audio paths, and summaries in a local SQLite database.
+4. `intelligence/summary` generates structured meeting notes locally via `llama-helper` or an optional configured provider.

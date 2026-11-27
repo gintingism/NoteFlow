@@ -27,7 +27,7 @@ fn main() {
 /// (cmake/transcribe-install.cmake), which rustc turns into `vulkan.lib`. The Windows
 /// SDK only ships `vulkan-1.lib`, so the final link fails with LNK1181. Copy it under
 /// the name the manifest asks for and point the linker at the copy.
-/// ponytail: alias instead of a patched fork — drop this once upstream records the
+/// Note: alias instead of a patched fork — drop this once upstream records the
 /// imported target's real path.
 fn alias_vulkan_import_lib_for_msvc() {
     if std::env::var_os("CARGO_FEATURE_VULKAN").is_none()

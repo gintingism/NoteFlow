@@ -43,7 +43,7 @@ EXCLUDED = {
 
 # Streaming-capable variants, for the pre-download "live-capable" label only.
 #
-# ponytail: hand-maintained because the cards do not mark this reliably —
+# Note: hand-maintained because the cards do not mark this reliably —
 # nemotron-3.5 and voxtral-realtime have no "## Streaming" section, and
 # parakeet-unified-en-0.6b is a unified streaming/offline model whose name says
 # nothing. Runtime dispatch reads Capabilities::supports_streaming from the GGUF
@@ -124,7 +124,7 @@ def accuracy_of(wer, fallback):
     thresholds like 5%/10% would label ~85% of the catalog "High" and make the
     icon meaningless.
 
-    ponytail: WER is not comparable across families — GigaAM's number is on a
+    Note: WER is not comparable across families — GigaAM's number is on a
     Russian set, FunASR's on Chinese, Whisper's on LibriSpeech test-clean. Good
     enough to sort a model into three buckets, not to rank two models against
     each other.
@@ -139,7 +139,7 @@ def accuracy_of(wer, fallback):
 
 
 def speed_of(size_mb, streaming):
-    """ponytail: size stands in for parameter count, which stands in for speed.
+    """Note: size stands in for parameter count, which stands in for speed.
 
     The cards publish per-backend latency tables but no single comparable RTF,
     and this only feeds a three-word label.
