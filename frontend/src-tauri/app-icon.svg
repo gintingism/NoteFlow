@@ -1,25 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <!--
-    NoteFlow app icon. Source of truth for every generated size:
-      cd frontend && pnpm dlx @tauri-apps/cli icon src-tauri/app-icon.svg
+    NoteFlow app icon — Warm Editorial identity.
+    Source of truth for every generated size:
+      cd frontend && npx @tauri-apps/cli@2 icon src-tauri/app-icon.svg
 
-    Geometric "N" monogram on a 24x24 grid where the top-right terminal
-    acts as the live recording dot. Matches src/components/Logo.tsx <Mark>.
+    Two-tone geometric construction on a 24x24 grid:
+    - Deep warm charcoal squircle (#221E1B -> #14110F) with subtle warm hairline
+    - Warm paper cream note columns (#FAF6F0)
+    - Terracotta acoustic-flow ribbon (#E47B54 -> #C85A32) flush-aligned to column caps
+    - Top-right recording signal terminal (#D96B43)
   -->
   <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#4B4C0E"/>
-      <stop offset="1" stop-color="#343500"/>
+    <linearGradient id="nf-tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#221E1B"/>
+      <stop offset="1" stop-color="#14110F"/>
+    </linearGradient>
+    <linearGradient id="nf-ribbon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E47B54"/>
+      <stop offset="1" stop-color="#C85A32"/>
     </linearGradient>
   </defs>
 
-  <!-- Tile inset to the macOS icon grid: 824px body on a 1024px canvas. -->
-  <rect x="100" y="100" width="824" height="824" rx="184" fill="url(#tile)"/>
+  <!-- Tile inset to the macOS icon grid: 824px body on a 1024px canvas -->
+  <rect x="100" y="100" width="824" height="824" rx="188" fill="url(#nf-tile)"/>
+  <rect x="104" y="104" width="816" height="816" rx="184" fill="none" stroke="#352F2A" stroke-width="6"/>
 
-  <!-- Glyph: the 24x24 mark scaled to 500px and centered. -->
-  <g transform="translate(262 262) scale(20.833333)">
-    <path d="M5.5 18.5V5.5L18.5 18.5V11.2"
-          fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="18.5" cy="5.5" r="2.1" fill="#FFFFFF"/>
+  <!-- Glyph: 24x24 geometric mark scaled to 528px and centered -->
+  <g transform="translate(248 248) scale(22)">
+    <!-- Left note spine: top cap center (5.85, 6.15), bottom cap center (5.85, 17.85) -->
+    <rect x="4.2" y="4.5" width="3.3" height="15" rx="1.65" fill="#FAF6F0"/>
+    <!-- Right acoustic column: bottom cap center (18.15, 17.85) -->
+    <rect x="16.5" y="10.8" width="3.3" height="8.7" rx="1.65" fill="#FAF6F0"/>
+    <!-- Terracotta flow ribbon flush with both cap centers -->
+    <path d="M5.85 6.15 C10.4 6.15, 13.6 17.85, 18.15 17.85"
+          fill="none" stroke="url(#nf-ribbon)" stroke-width="3.3" stroke-linecap="round"/>
+    <!-- Top-right live recording terminal aligned to top baseline -->
+    <circle cx="18.15" cy="6.15" r="1.95" fill="#D96B43"/>
   </g>
 </svg>

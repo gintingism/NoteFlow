@@ -11,6 +11,7 @@ const modulePath = path.join(
   '..',
   '..',
   'src',
+  'core',
   'lib',
   'onboarding-summary-model.ts'
 );

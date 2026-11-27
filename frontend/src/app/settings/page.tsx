@@ -9,8 +9,8 @@ import { TranscriptSettings } from '@/components/TranscriptSettings';
 import { RecordingSettings } from '@/components/RecordingSettings';
 import { PreferenceSettings } from '@/components/PreferenceSettings';
 import { SummaryModelSettings } from '@/components/SummaryModelSettings';
-import { useConfig } from '@/contexts/ConfigContext';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { useConfig } from '@core/providers/ConfigContext';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@ui/tabs';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 // Tabs configuration (constant)
@@ -62,7 +62,7 @@ export default function SettingsPage() {
   }, [activeTab]);
 
   return (
-    <div className="flex h-screen flex-col bg-canvas">
+    <div className="flex h-full flex-col bg-canvas">
       <header className="sticky top-0 z-sticky border-b border-line bg-canvas">
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-8">
           <button
@@ -72,7 +72,7 @@ export default function SettingsPage() {
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
-          <h1 className="text-xl font-semibold text-ink">Settings</h1>
+          <h1 className="font-serif text-2xl font-medium tracking-[-0.02em] text-ink">Settings</h1>
         </div>
       </header>
 

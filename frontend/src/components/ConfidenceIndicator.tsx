@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@/lib/utils';
+import { cn } from '@core/lib/utils';
 
 /** Above this the decode is trustworthy and the UI says nothing about it. */
 const QUIET_THRESHOLD = 0.8;

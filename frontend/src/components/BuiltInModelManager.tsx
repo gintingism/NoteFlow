@@ -3,13 +3,13 @@
 import { useState, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import { Button } from '@/components/ui/button';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
+import { Button } from '@ui/button';
+import { Alert, AlertDescription } from '@ui/alert';
+import { Switch } from '@ui/switch';
+import { cn } from '@core/lib/utils';
 import { Download, RefreshCw, BadgeAlert, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { formatSummaryModelSizeLabelFromMb } from '@/lib/onboarding-summary-model';
+import { formatSummaryModelSizeLabelFromMb } from '@core/lib/onboarding-summary-model';
 
 interface ModelInfo {
   name: string;

@@ -1,9 +1,9 @@
 import React from 'react';
 import { Info as InfoIcon } from 'lucide-react';
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from './ui/dialog';
-import { VisuallyHidden } from './ui/visually-hidden';
-import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
-import { About } from './About';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@ui/dialog';
+import { VisuallyHidden } from '@ui/visually-hidden';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@ui/tooltip';
+import { About } from '@shell/AboutDialog';
 
 /**
  * `isCollapsed` no longer changes the shape — the rail footer uses the same

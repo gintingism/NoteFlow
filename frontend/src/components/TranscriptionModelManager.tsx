@@ -22,20 +22,20 @@ import {
   getModelUseTag,
   isDownloading,
   sortModels,
-} from '@/lib/transcribe';
-import { Button } from '@/components/ui/button';
+} from '@core/lib/transcribe';
+import { Button } from '@ui/button';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+} from '@ui/select';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@ui/tooltip';
 import { Search, Layers, X, FolderOpen, Award, Sparkles, Zap, Trash2, CheckCircle2, Download as DownloadIcon } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
-import { languageHaystack, languageNames, languagesSummary } from '@/lib/languages';
-import { cn } from '@/lib/utils';
+import { Switch } from '@ui/switch';
+import { languageHaystack, languageNames, languagesSummary } from '@core/lib/languages';
+import { cn } from '@core/lib/utils';
 import { HardwareProfileSelector } from './HardwareProfileSelector';
 import { HuggingFaceModelHub } from './HuggingFaceModelHub';
 

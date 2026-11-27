@@ -21,9 +21,9 @@ import {
   HfModelItem,
   HfFileItem,
   formatFileSize
-} from '@/lib/transcribe';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+} from '@core/lib/transcribe';
+import { Button } from '@ui/button';
+import { Input } from '@ui/input';
 import { toast } from 'sonner';
 
 interface Props {

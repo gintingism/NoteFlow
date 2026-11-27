@@ -1,0 +1,72 @@
+'use client';
+
+import React from 'react';
+import { usePathname } from 'next/navigation';
+import { HardDrive, Mic, FileText, SlidersHorizontal } from 'lucide-react';
+import { useConfig } from '@core/providers/ConfigContext';
+import { useRecordingState } from '@core/providers/RecordingStateContext';
+import { useSidebar } from '@shell/NavigationRail/SidebarProvider';
+
+/**
+ * Editorial workspace header bar rendered above the active route content.
+ * Displays studio context, active local/cloud engine readout, and live state.
+ */
+export function WorkspaceHeader() {
+  const pathname = usePathname();
+  const { transcriptModelConfig } = useConfig();
+  const { isRecording } = useRecordingState();
+  const { currentMeeting } = useSidebar();
+
+  const isSettings = pathname?.startsWith('/settings');
+  const isMeetingView =
+    pathname?.startsWith('/meeting-details') || pathname?.startsWith('/notes/');
+  const isLocal = transcriptModelConfig.provider === 'local';
+
+  const sectionLabel = isSettings
+    ? 'Workspace Settings'
+    : isMeetingView
+      ? currentMeeting?.title || 'Meeting Document'
+      : 'Capture Studio';
+
+  const SectionIcon = isSettings
+    ? SlidersHorizontal
+    : isMeetingView
+      ? FileText
+      : Mic;
+
+  return (
+    <div className="sticky top-0 z-sticky flex h-11 shrink-0 items-center justify-between border-b border-line bg-canvas/90 px-5 backdrop-blur-sm">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-brand-soft text-brand-soft-ink">
+          <SectionIcon className="h-3.5 w-3.5" aria-hidden />
+        </span>
+        <span className="truncate font-serif text-md font-medium tracking-[-0.015em] text-ink">
+          {sectionLabel}
+        </span>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-2">
+        {isRecording && (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-danger/30 bg-danger-soft px-2.5 py-0.5 text-2xs font-medium text-danger-ink">
+            <span className="h-1.5 w-1.5 rounded-full bg-danger animate-live" />
+            Live Capture
+          </span>
+        )}
+
+        <span
+          title={
+            isLocal
+              ? 'Running speech recognition locally on this device'
+              : `Speech recognition provider: ${transcriptModelConfig.provider}`
+          }
+          className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-2.5 py-0.5 text-2xs text-ink-muted"
+        >
+          <HardDrive className="h-3 w-3 text-info-ink" aria-hidden />
+          <span className="readout max-w-[180px] truncate">
+            {transcriptModelConfig.model || 'No ASR model'}
+          </span>
+        </span>
+      </div>
+    </div>
+  );
+}

@@ -1,77 +1,65 @@
-/* Hallmark · genre: modern-minimal · macrostructure: Workbench
- * nav: N3 side-rail · design-system: DESIGN.md · designed-as-app
- * Token values are owned by DESIGN.md, not by a Hallmark theme.
+/* NoteFlow · Warm Editorial Workspace Design System
+ * Token values live here and map into tailwind.config.js. See /DESIGN.md.
  */
 
 @import "tailwindcss";
 
-/* The token layer below and the whole theme live in tailwind.config.js, which
-   DESIGN.md owns. Tailwind 4 reads that JS config through @config, so the
-   design system did not have to be rewritten as CSS @theme to move versions. */
 @config "../../tailwind.config.js";
 
 /* ===========================================================================
-   NoteFlow — token layer
-   Source of truth for the visual system. See /DESIGN.md.
-
-   Colors are stored as bare OKLCH *components* (`L C H`) rather than full
-   color functions so Tailwind's alpha modifiers (`bg-brand/40`) work. In raw
-   CSS always wrap them: `color: oklch(var(--ink))`.
+   NoteFlow — Warm Paper & Terracotta OKLCH Token Layer
+   Bare OKLCH components (`L C H`) enable Tailwind alpha modifiers (`bg-brand/40`).
    =========================================================================== */
 
 @layer base {
   :root {
-    /* --- neutrals · light --------------------------------------------- */
-    --bg: 1 0 0;
-    --panel: 0.976 0.004 110;
-    --elevated: 1 0 0;
-    --sunken: 0.968 0.005 110;
-    --border-c: 0.912 0.006 110;
-    --border-strong: 0.855 0.008 110;
+    /* --- warm paper neutrals · light ----------------------------------- */
+    --bg: 0.982 0.006 80;           /* #FAF8F4 warm paper canvas */
+    --panel: 0.952 0.01 75;         /* #F3EFE8 warm sand rail */
+    --elevated: 0.996 0.003 80;     /* #FFFDF9 crisp stationery card */
+    --sunken: 0.935 0.011 75;       /* #EFEAE1 tactile input well */
+    --border-c: 0.892 0.012 72;     /* warm stone hairline */
+    --border-strong: 0.815 0.015 70;
 
-    /* Three tiers, all of which clear AA (4.5:1) against bg, panel AND sunken.
-       An "only for large text" tier is a footgun in a codebase this size —
-       every ramp step here is safe for body copy. */
-    --ink: 0.215 0.013 110;
-    --ink-muted: 0.46 0.014 110;
-    --ink-faint: 0.54 0.012 110;
+    /* Three warm carbon ink tiers (all >= 4.5:1 across bg, panel, sunken) */
+    --ink: 0.205 0.008 60;          /* #191715 */
+    --ink-muted: 0.45 0.012 65;     /* #58534D */
+    --ink-faint: 0.54 0.012 65;     /* #746E66 */
 
-    /* --- brand · light -------------------------------------------------
-       Deep olive. Carries white text. Doubles as the success color. */
-    --brand: 0.365 0.082 110;
-    --brand-hover: 0.315 0.078 110;
-    --brand-ink: 1 0 0; /* text ON a brand fill */
-    --brand-soft: 0.955 0.022 110;
-    --brand-soft-ink: 0.33 0.075 110;
-    --ring-c: 0.5 0.1 110;
+    /* --- brand · terracotta clay (light) ------------------------------- */
+    --brand: 0.555 0.145 38;        /* #C45B37 */
+    --brand-hover: 0.495 0.145 38;
+    --brand-ink: 0.99 0.004 80;
+    --brand-soft: 0.95 0.028 42;
+    --brand-soft-ink: 0.42 0.13 38;
+    --ring-c: 0.58 0.145 38;
 
-    /* --- signal · light ------------------------------------------------
-       Red is not decoration. Live capture and destructive actions only. */
-    --danger: 0.545 0.205 25;
-    --danger-hover: 0.485 0.2 25;
-    --danger-ink: 0.47 0.19 25;
-    --danger-soft: 0.962 0.022 25;
+    /* --- semantic signals · light -------------------------------------- */
+    --danger: 0.54 0.21 22;         /* live recording & destructive */
+    --danger-hover: 0.48 0.205 22;
+    --danger-ink: 0.46 0.195 22;
+    --danger-soft: 0.96 0.026 24;
 
-    --warn: 0.72 0.15 72;
-    --warn-ink: 0.47 0.11 72;
-    --warn-soft: 0.966 0.03 72;
+    --warn: 0.72 0.15 75;
+    --warn-ink: 0.47 0.115 75;
+    --warn-soft: 0.962 0.032 78;
 
-    --info: 0.52 0.115 262;
-    --info-ink: 0.52 0.115 262;
-    --info-soft: 0.962 0.018 262;
+    --info: 0.5 0.095 195;          /* slate teal local engine readout */
+    --info-ink: 0.43 0.09 195;
+    --info-soft: 0.955 0.02 195;
 
     /* --- elevation · light --------------------------------------------- */
-    --shadow-pop: 0 1px 2px oklch(0.2 0.01 110 / 0.06),
-      0 4px 12px oklch(0.2 0.01 110 / 0.08);
-    --shadow-float: 0 2px 4px oklch(0.2 0.01 110 / 0.06),
-      0 12px 32px oklch(0.2 0.01 110 / 0.12);
-    --scrim: 0.215 0.013 110;
+    --shadow-pop: 0 1px 2px oklch(0.2 0.015 60 / 0.06),
+      0 6px 16px oklch(0.2 0.015 60 / 0.08);
+    --shadow-float: 0 4px 10px oklch(0.2 0.015 60 / 0.08),
+      0 16px 36px oklch(0.2 0.015 60 / 0.13);
+    --scrim: 0.18 0.01 60;
 
-    /* --- shape ---------------------------------------------------------- */
-    --r-sm: 4px;
-    --r-md: 6px;
-    --r-lg: 10px;
-    --r-xl: 14px;
+    /* --- tactile stationery radii -------------------------------------- */
+    --r-sm: 6px;
+    --r-md: 8px;
+    --r-lg: 12px;
+    --r-xl: 18px;
     --radius: var(--r-lg); /* shadcn compat */
 
     /* --- motion --------------------------------------------------------- */
@@ -138,42 +126,41 @@
   }
 
   .dark {
-    --bg: 0.155 0.004 110;
-    --panel: 0.185 0.005 110;
-    --elevated: 0.225 0.006 110;
-    --sunken: 0.125 0.004 110;
-    --border-c: 0.285 0.007 110;
-    --border-strong: 0.37 0.009 110;
+    --bg: 0.165 0.006 55;           /* #161412 warm espresso canvas */
+    --panel: 0.2 0.007 55;          /* #1D1A17 warm charcoal rail */
+    --elevated: 0.238 0.008 55;     /* #25211D elevated popover/dock */
+    --sunken: 0.138 0.005 55;       /* #12100E inset field */
+    --border-c: 0.29 0.01 55;
+    --border-strong: 0.38 0.012 55;
 
-    --ink: 0.945 0.006 110;
-    --ink-muted: 0.72 0.011 110;
-    --ink-faint: 0.625 0.01 110; /* clears 4.5:1 even on --elevated, the lightest dark surface */
+    --ink: 0.95 0.008 75;           /* #F5F1EB warm cream text */
+    --ink-muted: 0.74 0.012 70;
+    --ink-faint: 0.635 0.011 70;
 
-    /* Brand flips polarity: bright sage that takes DARK text. */
-    --brand: 0.8 0.115 110;
-    --brand-hover: 0.855 0.12 110;
-    --brand-ink: 0.16 0.03 110;
-    --brand-soft: 0.255 0.032 110;
-    --brand-soft-ink: 0.845 0.1 110;
-    --ring-c: 0.8 0.115 110;
+    /* Luminous Terracotta on warm espresso */
+    --brand: 0.72 0.14 40;          /* #E4835E */
+    --brand-hover: 0.77 0.14 42;
+    --brand-ink: 0.17 0.02 45;
+    --brand-soft: 0.265 0.045 38;
+    --brand-soft-ink: 0.84 0.115 42;
+    --ring-c: 0.72 0.14 40;
 
-    /* Held at L .55 so white text still clears 4.5:1 on the fill. */
-    --danger: 0.55 0.21 25;
-    --danger-hover: 0.61 0.205 25;
-    --danger-ink: 0.72 0.16 25;
-    --danger-soft: 0.245 0.055 25;
+    --danger: 0.56 0.21 22;
+    --danger-hover: 0.62 0.205 22;
+    --danger-ink: 0.74 0.165 22;
+    --danger-soft: 0.25 0.055 22;
 
-    --warn: 0.78 0.145 72;
-    --warn-ink: 0.82 0.13 72;
-    --warn-soft: 0.245 0.045 72;
+    --warn: 0.78 0.145 75;
+    --warn-ink: 0.83 0.13 75;
+    --warn-soft: 0.25 0.045 75;
 
-    --info: 0.66 0.13 262;
-    --info-ink: 0.76 0.115 262;
-    --info-soft: 0.245 0.045 262;
+    --info: 0.68 0.11 195;
+    --info-ink: 0.78 0.105 195;
+    --info-soft: 0.245 0.04 195;
 
-    --shadow-pop: 0 1px 2px oklch(0 0 0 / 0.4), 0 4px 12px oklch(0 0 0 / 0.36);
-    --shadow-float: 0 2px 4px oklch(0 0 0 / 0.4), 0 12px 32px oklch(0 0 0 / 0.48);
-    --scrim: 0.08 0.004 110;
+    --shadow-pop: 0 2px 4px oklch(0 0 0 / 0.45), 0 8px 20px oklch(0 0 0 / 0.4);
+    --shadow-float: 0 4px 10px oklch(0 0 0 / 0.48), 0 18px 40px oklch(0 0 0 / 0.55);
+    --scrim: 0.09 0.005 55;
 
     --destructive-foreground: 1 0 0;
   }
@@ -181,17 +168,17 @@
   /* Honour a system/user request for more contrast in both themes. */
   @media (prefers-contrast: more) {
     :root {
-      --ink-muted: 0.38 0.014 110;
-      --ink-faint: 0.44 0.012 110;
-      --border-c: 0.78 0.008 110;
-      --border-strong: 0.62 0.01 110;
+      --ink-muted: 0.37 0.012 65;
+      --ink-faint: 0.44 0.012 65;
+      --border-c: 0.76 0.014 70;
+      --border-strong: 0.6 0.016 70;
     }
 
     .dark {
-      --ink-muted: 0.84 0.011 110;
-      --ink-faint: 0.74 0.01 110;
-      --border-c: 0.42 0.009 110;
-      --border-strong: 0.56 0.011 110;
+      --ink-muted: 0.85 0.012 70;
+      --ink-faint: 0.75 0.011 70;
+      --border-c: 0.44 0.012 55;
+      --border-strong: 0.58 0.014 55;
     }
   }
 }

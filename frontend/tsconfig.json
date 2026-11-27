@@ -25,6 +25,18 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@core/*": [
+        "./src/core/*"
+      ],
+      "@shell/*": [
+        "./src/shell/*"
+      ],
+      "@features/*": [
+        "./src/features/*"
+      ],
+      "@ui/*": [
+        "./src/ui/*"
       ]
     }
   },

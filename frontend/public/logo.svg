@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-  <!-- NoteFlow mark. Geometry mirrors src/components/Logo.tsx <Mark>. -->
-  <path d="M5.5 18.5V5.5L18.5 18.5V11.2"
-        fill="none" stroke="#414200" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="18.5" cy="5.5" r="2.1" fill="#414200"/>
+  <!-- NoteFlow Warm Editorial mark. Mirrors BrandMark.tsx <Mark>. -->
+  <rect x="4.2" y="4.5" width="3.3" height="15" rx="1.65" fill="#1C1917"/>
+  <rect x="16.5" y="10.8" width="3.3" height="8.7" rx="1.65" fill="#1C1917"/>
+  <path d="M5.85 6.15 C10.4 6.15, 13.6 17.85, 18.15 17.85"
+        fill="none" stroke="#C85A32" stroke-width="3.3" stroke-linecap="round"/>
+  <circle cx="18.15" cy="6.15" r="1.95" fill="#C85A32"/>
 </svg>

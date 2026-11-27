@@ -267,15 +267,15 @@ pub async fn api_get_model_config<R: Runtime>(
             // A built-in model that has since been retired (Gemma 3) is still
             // sitting in older databases. Left alone it fails every summary with
             // "Unknown model: gemma3:4b", so fall back to the current default.
-            let model = if config.provider == crate::config::BUILTIN_TRANSCRIPT_PROVIDER
-                && crate::summary::summary_engine::get_model_by_name(&config.model).is_none()
+            let model = if config.provider == crate::storage::config::BUILTIN_TRANSCRIPT_PROVIDER
+                && crate::intelligence::summary::summary_engine::get_model_by_name(&config.model).is_none()
             {
                 log_warn!(
                     "Stored built-in model '{}' is no longer offered, falling back to {}",
                     &config.model,
-                    crate::config::DEFAULT_SUMMARY_MODEL
+                    crate::storage::config::DEFAULT_SUMMARY_MODEL
                 );
-                crate::config::DEFAULT_SUMMARY_MODEL.to_string()
+                crate::storage::config::DEFAULT_SUMMARY_MODEL.to_string()
             } else {
                 config.model
             };
@@ -359,7 +359,7 @@ pub async fn api_save_model_config<R: Runtime>(
     // Trigger graceful shutdown of built-in AI sidecar if it's running
     // This ensures that if the user switched models/providers, the old one is cleaned up
     // The shutdown happens in the background, so it won't block the UI
-    if let Err(e) = crate::summary::summary_engine::client::shutdown_sidecar_gracefully().await {
+    if let Err(e) = crate::intelligence::summary::summary_engine::client::shutdown_sidecar_gracefully().await {
         log_warn!("Failed to initiate graceful sidecar shutdown: {}", e);
     }
 
@@ -433,8 +433,8 @@ pub async fn api_get_transcript_config<R: Runtime>(
         Ok(None) => {
             log_info!("No transcript config found, returning default.");
             Ok(Some(TranscriptConfig {
-                provider: crate::config::LOCAL_TRANSCRIPT_PROVIDER.to_string(),
-                model: crate::config::DEFAULT_TRANSCRIBE_MODEL.to_string(),
+                provider: crate::storage::config::LOCAL_TRANSCRIPT_PROVIDER.to_string(),
+                model: crate::storage::config::DEFAULT_TRANSCRIBE_MODEL.to_string(),
                 api_key: None,
             }))
         }

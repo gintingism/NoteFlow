@@ -9,7 +9,7 @@ import ts from 'typescript';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const source = fs.readFileSync(path.join(root, 'src', 'lib', 'transcribe.ts'), 'utf8');
+const source = fs.readFileSync(path.join(root, 'src', 'core', 'lib', 'transcribe.ts'), 'utf8');
 
 const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },

@@ -55,7 +55,7 @@ describe("summary language local fallback", () => {
   });
 
   test("reads summary language from local fallback when meeting has no folder", async () => {
-    const prefs = await import("../../src/lib/summary-language-preferences");
+    const prefs = await import("../../src/core/lib/summary-language-preferences");
     storageValues.set("summaryLanguageFallback:meeting-1", "fr");
     invokeMock.mockResolvedValueOnce({
       language: null,
@@ -69,7 +69,7 @@ describe("summary language local fallback", () => {
   });
 
   test("saves summary language locally when command reports no folder", async () => {
-    const prefs = await import("../../src/lib/summary-language-preferences");
+    const prefs = await import("../../src/core/lib/summary-language-preferences");
     invokeMock.mockResolvedValueOnce({
       language: null,
       storage: "local_fallback",
@@ -86,7 +86,7 @@ describe("summary language local fallback", () => {
   });
 
   test("clears local fallback when Auto is saved for a folderless meeting", async () => {
-    const prefs = await import("../../src/lib/summary-language-preferences");
+    const prefs = await import("../../src/core/lib/summary-language-preferences");
     storageValues.set("summaryLanguageFallback:meeting-1", "de");
     invokeMock.mockResolvedValueOnce({
       language: null,
@@ -104,7 +104,7 @@ describe("summary language local fallback", () => {
   });
 
   test("caches detected language locally when meeting has no folder", async () => {
-    const prefs = await import("../../src/lib/summary-language-preferences");
+    const prefs = await import("../../src/core/lib/summary-language-preferences");
     invokeMock.mockResolvedValueOnce({
       language: null,
       storage: "local_fallback",
@@ -116,7 +116,7 @@ describe("summary language local fallback", () => {
   });
 
   test("rejects when folderless summary language cannot be persisted locally", async () => {
-    const prefs = await import("../../src/lib/summary-language-preferences");
+    const prefs = await import("../../src/core/lib/summary-language-preferences");
     installFailingLocalStorage();
     invokeMock.mockResolvedValueOnce({
       language: null,

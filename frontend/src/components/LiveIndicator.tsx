@@ -1,7 +1,7 @@
 'use client';
 
-import { useRecordingState } from '@/contexts/RecordingStateContext';
-import { cn } from '@/lib/utils';
+import { useRecordingState } from '@core/providers/RecordingStateContext';
+import { cn } from '@core/lib/utils';
 
 export function formatElapsed(seconds: number | null | undefined) {
   const total = Math.max(0, Math.floor(seconds ?? 0));

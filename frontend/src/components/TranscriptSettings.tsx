@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
-import { Input } from './ui/input';
-import { Button } from './ui/button';
-import { Label } from './ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/select';
+import { Input } from '@ui/input';
+import { Button } from '@ui/button';
+import { Label } from '@ui/label';
 import { Eye, EyeOff, Lock, Unlock } from 'lucide-react';
 import TranscriptionModelManager from './TranscriptionModelManager';
 import { SpeakerLabelSettings } from './SpeakerLabelSettings';
-import { configService } from '@/services/configService';
+import { configService } from '@core/services/configService';
 
 
 export interface TranscriptModelProps {

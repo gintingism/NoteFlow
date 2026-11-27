@@ -1,9 +1,9 @@
 'use client';
 
-import { useRecordingState } from '@/contexts/RecordingStateContext';
+import { useRecordingState } from '@core/providers/RecordingStateContext';
 import { useEffect, useState } from 'react';
 import { formatElapsed } from './LiveIndicator';
-import { cn } from '@/lib/utils';
+import { cn } from '@core/lib/utils';
 
 /**
  * Sticky capture banner above the live transcript. Shows *active* duration

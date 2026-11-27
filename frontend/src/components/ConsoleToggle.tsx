@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
+import { Button } from '@ui/button';
+import { Label } from '@ui/label';
+import { Switch } from '@ui/switch';
 
 export function ConsoleToggle() {
   const [isLoading, setIsLoading] = useState(false);

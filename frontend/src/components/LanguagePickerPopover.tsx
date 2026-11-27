@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { LANGUAGE_OPTIONS } from "@/lib/summary-languages";
-import { useRecentLanguages } from "@/hooks/useRecentLanguages";
+import { LANGUAGE_OPTIONS } from "@core/lib/summary-languages";
+import { useRecentLanguages } from "@core/hooks/useRecentLanguages";
 
 interface LanguagePickerPopoverProps {
   value: string | null;

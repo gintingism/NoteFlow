@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { toast } from 'sonner';
-import { Switch } from './ui/switch';
-import { useConfig } from '@/contexts/ConfigContext';
+import { Switch } from '@ui/switch';
+import { useConfig } from '@core/providers/ConfigContext';
 
 /**
  * The speaker-labelling toggle.

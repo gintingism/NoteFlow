@@ -1,7 +1,7 @@
 import React from 'react';
 import { Download } from 'lucide-react';
 import { toast } from 'sonner';
-import { UpdateInfo } from '@/services/updateService';
+import { UpdateInfo } from '@core/services/updateService';
 
 let globalShowDialogCallback: (() => void) | null = null;
 

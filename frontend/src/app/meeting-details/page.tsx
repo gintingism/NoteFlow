@@ -1,14 +1,14 @@
 "use client"
-import { useSidebar } from "@/components/Sidebar/SidebarProvider";
+import { useSidebar } from "@shell/NavigationRail/SidebarProvider";
 import { useState, useEffect, useCallback, Suspense } from "react";
-import { Transcript, Summary } from "@/types";
+import { Transcript, Summary } from "@core/types";
 import PageContent from "./page-content";
 import { useRouter, useSearchParams } from "next/navigation";
 import { invoke } from "@tauri-apps/api/core";
 import { LoaderIcon } from "lucide-react";
-import { useConfig } from "@/contexts/ConfigContext";
-import { usePaginatedTranscripts } from "@/hooks/usePaginatedTranscripts";
-import { RECOMMENDED_SUMMARY_MODEL } from "@/lib/onboarding-summary-model";
+import { useConfig } from "@core/providers/ConfigContext";
+import { usePaginatedTranscripts } from "@core/hooks/usePaginatedTranscripts";
+import { RECOMMENDED_SUMMARY_MODEL } from "@core/lib/onboarding-summary-model";
 
 interface MeetingDetailsResponse {
   id: string;
@@ -328,7 +328,7 @@ function MeetingDetailsContent() {
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-screen">
+      <div className="flex items-center justify-center h-full">
         <div className="text-center">
           <p className="text-danger-ink mb-4">{error}</p>
           <button
@@ -346,7 +346,7 @@ function MeetingDetailsContent() {
   // part of this gate — PageContent renders its own placeholder for
   // summaryData === null and swaps it out when the fetch resolves.
   if (isLoadingTranscripts || !meetingDetails) {
-    return <div className="flex items-center justify-center h-screen">
+    return <div className="flex items-center justify-center h-full">
       <LoaderIcon className="animate-spin size-6" />
     </div>;
   }
@@ -379,7 +379,7 @@ function MeetingDetailsContent() {
 export default function MeetingDetails() {
   return (
     <Suspense fallback={
-      <div className="flex items-center justify-center h-screen">
+      <div className="flex items-center justify-center h-full">
         <LoaderIcon className="animate-spin size-6" />
       </div>
     }>

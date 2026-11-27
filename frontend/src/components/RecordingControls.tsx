@@ -4,14 +4,14 @@ import { invoke } from '@tauri-apps/api/core';
 import { appDataDir } from '@tauri-apps/api/path';
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { Play, Pause, Square, Mic, AlertCircle, X, Loader2 } from 'lucide-react';
-import { ProcessRequest, SummaryResponse } from '@/types/summary';
+import { ProcessRequest, SummaryResponse } from '@core/types/summary';
 import { listen } from '@tauri-apps/api/event';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { useRecordingState } from '@/contexts/RecordingStateContext';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@ui/tooltip';
+import { useRecordingState } from '@core/providers/RecordingStateContext';
 import { LiveIndicator } from '@/components/LiveIndicator';
 import { AudioLevelMeter } from '@/components/AudioLevelMeter';
-import type { StartPhase } from '@/hooks/useRecordingStart';
-import { cn } from '@/lib/utils';
+import type { StartPhase } from '@core/hooks/useRecordingStart';
+import { cn } from '@core/lib/utils';
 
 /** Payload of the backend's 100ms `mic-level` event. */
 interface MicLevelPayload {
@@ -425,12 +425,12 @@ export const RecordingControls: React.FC<RecordingControlsProps> = ({
         </div>
       )}
 
-      {/* Transport. A rectangle, not a pill — this is equipment, not a chat bar. */}
-      <div className="flex items-center gap-1 rounded-lg border border-line bg-elevated p-1 shadow-float">
+      {/* Floating editorial studio transport dock */}
+      <div className="flex items-center gap-1.5 rounded-full border border-line-strong bg-elevated/95 p-1.5 shadow-float backdrop-blur-md">
         {isProcessing && !isParentProcessing ? (
-          <div className="flex items-center gap-2 px-3 py-1.5">
-            <Loader2 className="h-4 w-4 animate-spin text-ink-muted" aria-hidden />
-            <span className="text-base text-ink-muted">Processing recording…</span>
+          <div className="flex items-center gap-2 px-4 py-1.5">
+            <Loader2 className="h-4 w-4 animate-spin text-brand" aria-hidden />
+            <span className="text-base text-ink-muted">Finalizing notes…</span>
           </div>
         ) : !isRecording ? (
           <button
@@ -440,9 +440,9 @@ export const RecordingControls: React.FC<RecordingControlsProps> = ({
             disabled={busy || isRecordingDisabled}
             aria-busy={isStarting}
             className={cn(
-              'flex h-9 items-center gap-2 whitespace-nowrap rounded-md px-3.5 text-base font-medium text-white',
+              'flex h-9 items-center gap-2 whitespace-nowrap rounded-full px-5 text-base font-medium text-brand-ink',
               'transition-colors duration-fast',
-              'bg-danger hover:bg-danger-hover active:brightness-95',
+              'bg-brand hover:bg-brand-hover active:brightness-95',
               'disabled:pointer-events-none disabled:opacity-45'
             )}
           >
@@ -503,7 +503,7 @@ export const RecordingControls: React.FC<RecordingControlsProps> = ({
                   disabled={isStopping || isPausing || isResuming}
                   aria-label="Stop recording"
                   className={cn(
-                    'flex h-9 items-center gap-2 rounded-md px-3 text-base font-medium',
+                    'flex h-9 items-center gap-2 rounded-full px-4 text-base font-medium',
                     'text-white transition-colors duration-fast',
                     'bg-danger hover:bg-danger-hover active:brightness-95',
                     'disabled:pointer-events-none disabled:opacity-45'

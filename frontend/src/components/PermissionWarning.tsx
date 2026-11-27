@@ -1,8 +1,8 @@
 import React from 'react';
 import { AlertTriangle, Mic, Speaker, RefreshCw } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
-import { useIsLinux } from '@/hooks/usePlatform';
-import { Button } from '@/components/ui/button';
+import { useIsLinux } from '@core/hooks/usePlatform';
+import { Button } from '@ui/button';
 
 interface PermissionWarningProps {
   hasMicrophone: boolean;

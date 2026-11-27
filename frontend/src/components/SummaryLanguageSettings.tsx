@@ -2,10 +2,10 @@
 
 import { useState } from 'react';
 import { Globe, Pin } from 'lucide-react';
-import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
+import { Popover, PopoverTrigger, PopoverContent } from '@ui/popover';
 import { LanguagePickerPopover } from '@/components/LanguagePickerPopover';
-import { useRecentLanguages } from '@/hooks/useRecentLanguages';
-import { labelForCode } from '@/lib/summary-languages';
+import { useRecentLanguages } from '@core/hooks/useRecentLanguages';
+import { labelForCode } from '@core/lib/summary-languages';
 
 export function SummaryLanguageSettings() {
   const { recents, pinned, addRecent, removeRecent, setPinned } = useRecentLanguages();

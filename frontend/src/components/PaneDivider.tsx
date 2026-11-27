@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { PANES, PaneKey, paintPaneWidth, setPaneWidth } from '@/lib/panes';
-import { cn } from '@/lib/utils';
+import { PANES, PaneKey, paintPaneWidth, setPaneWidth } from '@core/lib/panes';
+import { cn } from '@core/lib/utils';
 
 /** Arrow-key increment. One press should be visible without being a jump. */
 const KEY_STEP = 16;

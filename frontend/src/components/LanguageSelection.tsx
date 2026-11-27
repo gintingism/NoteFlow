@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Globe } from 'lucide-react';
 import { toast } from 'sonner';
-import { useConfig } from '@/contexts/ConfigContext';
+import { useConfig } from '@core/providers/ConfigContext';
 import { invoke } from '@tauri-apps/api/core';
 import type { TranscriptModelProps } from './TranscriptSettings';
 

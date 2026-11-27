@@ -3,10 +3,10 @@ import { PreferenceSettings } from "@/components/PreferenceSettings";
 import { DeviceSelection } from "@/components/DeviceSelection";
 import { LanguageSelection } from "@/components/LanguageSelection";
 import { TranscriptSettings } from "@/components/TranscriptSettings";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@ui/alert";
 import { toast } from "sonner";
-import { useConfig } from "@/contexts/ConfigContext";
-import { useRecordingState } from "@/contexts/RecordingStateContext";
+import { useConfig } from "@core/providers/ConfigContext";
+import { useRecordingState } from "@core/providers/RecordingStateContext";
 
 type modalType = "modelSettings" | "deviceSettings" | "languageSettings" | "modelSelector" | "errorAlert" | "chunkDropWarning";
 

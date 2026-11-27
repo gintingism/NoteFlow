@@ -1,21 +1,21 @@
 "use client";
 import { useState, useEffect, useRef } from 'react';
-import { Summary, SummaryResponse } from '@/types';
-import { useSidebar } from '@/components/Sidebar/SidebarProvider';
+import { Summary, SummaryResponse } from '@core/types';
+import { useSidebar } from '@shell/NavigationRail/SidebarProvider';
 import { invoke } from '@tauri-apps/api/core';
 import { toast } from 'sonner';
-import { TranscriptPanel } from '@/components/MeetingDetails/TranscriptPanel';
-import { SummaryPanel } from '@/components/MeetingDetails/SummaryPanel';
+import { TranscriptPanel } from '@features/meetings/TranscriptPanel';
+import { SummaryPanel } from '@features/meetings/SummaryPanel';
 import { ModelConfig } from '@/components/ModelSettingsModal';
 
 // Custom hooks
-import { useMeetingData } from '@/hooks/meeting-details/useMeetingData';
-import { useSummaryGeneration } from '@/hooks/meeting-details/useSummaryGeneration';
-import { useTemplates } from '@/hooks/meeting-details/useTemplates';
-import { useCopyOperations } from '@/hooks/meeting-details/useCopyOperations';
-import { useMeetingOperations } from '@/hooks/meeting-details/useMeetingOperations';
-import { useConfig } from '@/contexts/ConfigContext';
-import { useSpeakerLabelling } from '@/hooks/useSpeakerLabelling';
+import { useMeetingData } from '@core/hooks/meeting-details/useMeetingData';
+import { useSummaryGeneration } from '@core/hooks/meeting-details/useSummaryGeneration';
+import { useTemplates } from '@core/hooks/meeting-details/useTemplates';
+import { useCopyOperations } from '@core/hooks/meeting-details/useCopyOperations';
+import { useMeetingOperations } from '@core/hooks/meeting-details/useMeetingOperations';
+import { useConfig } from '@core/providers/ConfigContext';
+import { useSpeakerLabelling } from '@core/hooks/useSpeakerLabelling';
 
 export default function PageContent({
   meeting,
@@ -193,7 +193,7 @@ export default function PageContent({
 
   return (
     // No mount choreography — see /DESIGN.md → Motion.
-    <div className="flex h-screen flex-col bg-canvas">
+    <div className="flex h-full flex-col bg-canvas">
       <div className="flex flex-1 overflow-hidden">
         <TranscriptPanel
           transcripts={meetingData.transcripts}

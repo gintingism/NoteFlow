@@ -5,9 +5,9 @@ import {
   HARDWARE_PROFILES,
   HardwareProfile,
   TranscribeAPI
-} from '@/lib/transcribe';
+} from '@core/lib/transcribe';
 import { Cpu, Zap, Scale, Award, Check, Sparkles, Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@ui/button';
 import { toast } from 'sonner';
 
 interface Props {

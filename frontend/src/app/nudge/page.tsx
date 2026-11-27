@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
-import { Button } from '@/components/ui/button'
+import { Button } from '@ui/button'
 
 declare global {
   interface Window {

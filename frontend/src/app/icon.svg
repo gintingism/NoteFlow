@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32">
   <!-- Favicon. Next.js app-router convention; takes precedence over favicon.ico. -->
-  <rect width="24" height="24" rx="5.5" fill="#414200"/>
-  <g transform="translate(12 12) scale(0.78) translate(-12 -12)">
-    <path d="M5.5 18.5V5.5L18.5 18.5V11.2"
-          fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="18.5" cy="5.5" r="2.1" fill="#FFFFFF"/>
+  <rect width="24" height="24" rx="5.5" fill="#181512"/>
+  <g transform="translate(12 12) scale(0.76) translate(-12 -12)">
+    <rect x="4.2" y="4.5" width="3.3" height="15" rx="1.65" fill="#FAF6F0"/>
+    <rect x="16.5" y="10.8" width="3.3" height="8.7" rx="1.65" fill="#FAF6F0"/>
+    <path d="M5.85 6.15 C10.4 6.15, 13.6 17.85, 18.15 17.85"
+          fill="none" stroke="#D96B43" stroke-width="3.3" stroke-linecap="round"/>
+    <circle cx="18.15" cy="6.15" r="1.95" fill="#D96B43"/>
   </g>
 </svg>

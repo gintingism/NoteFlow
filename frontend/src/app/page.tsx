@@ -2,21 +2,21 @@
 
 import { useState, useEffect } from 'react';
 import { RecordingControls } from '@/components/RecordingControls';
-import { useSidebar } from '@/components/Sidebar/SidebarProvider';
-import { usePermissionCheck } from '@/hooks/usePermissionCheck';
-import { useRecordingState, RecordingStatus } from '@/contexts/RecordingStateContext';
-import { useTranscripts } from '@/contexts/TranscriptContext';
-import { useConfig } from '@/contexts/ConfigContext';
+import { useSidebar } from '@shell/NavigationRail/SidebarProvider';
+import { usePermissionCheck } from '@core/hooks/usePermissionCheck';
+import { useRecordingState, RecordingStatus } from '@core/providers/RecordingStateContext';
+import { useTranscripts } from '@core/providers/TranscriptContext';
+import { useConfig } from '@core/providers/ConfigContext';
 import { StatusOverlays } from '@/app/_components/StatusOverlays';
-import { SettingsModals } from './_components/SettingsModal';
-import { TranscriptPanel } from './_components/TranscriptPanel';
-import { useModalState } from '@/hooks/useModalState';
-import { useRecordingStateSync } from '@/hooks/useRecordingStateSync';
-import { useRecordingStart } from '@/hooks/useRecordingStart';
-import { useRecordingStop } from '@/hooks/useRecordingStop';
-import { useTranscriptRecovery } from '@/hooks/useTranscriptRecovery';
-import { TranscriptRecovery } from '@/components/TranscriptRecovery';
-import { indexedDBService } from '@/services/indexedDBService';
+import { SettingsModals } from '@/app/_components/SettingsModal';
+import { TranscriptPanel } from '@/app/_components/TranscriptPanel';
+import { useModalState } from '@core/hooks/useModalState';
+import { useRecordingStateSync } from '@core/hooks/useRecordingStateSync';
+import { useRecordingStart } from '@core/hooks/useRecordingStart';
+import { useRecordingStop } from '@core/hooks/useRecordingStop';
+import { useTranscriptRecovery } from '@core/hooks/useTranscriptRecovery';
+import { TranscriptRecovery } from '@features/recovery';
+import { indexedDBService } from '@core/services/indexedDBService';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 
@@ -171,7 +171,7 @@ export default function Home() {
   return (
     // No entrance animation: this screen opens dozens of times a day and
     // choreography on mount reads as latency. See /DESIGN.md → Motion.
-    <div className="flex h-screen flex-col bg-canvas">
+    <div className="flex h-full flex-col bg-canvas">
       {/* All Modals supported*/}
       <SettingsModals
         modals={modals}

@@ -2,15 +2,15 @@
 
 import { useRef, useReducer, startTransition, useEffect, useState, memo } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useAutoScroll } from "@/hooks/useAutoScroll";
+import { useAutoScroll } from "@core/hooks/useAutoScroll";
 import { ConfidenceIndicator } from "./ConfidenceIndicator";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@ui/tooltip";
 import { RecordingStatusBar } from "./RecordingStatusBar";
-import { useRecordingState } from "@/contexts/RecordingStateContext";
-import { TranscriptSegmentData } from "@/types";
-import { speakerLabel, SpeakerNames } from "@/lib/speaker";
+import { useRecordingState } from "@core/providers/RecordingStateContext";
+import { TranscriptSegmentData } from "@core/types";
+import { speakerLabel, SpeakerNames } from "@core/lib/speaker";
 import { Loader2, Mic } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@core/lib/utils";
 
 export interface VirtualizedTranscriptViewProps {
     /** Transcript segments to display */
@@ -374,16 +374,28 @@ export const VirtualizedTranscriptView: React.FC<VirtualizedTranscriptViewProps>
                             </p>
                         </>
                     ) : (
-                        <>
-                            <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-sunken text-ink-faint">
-                                <Mic className="h-4.5 w-4.5" aria-hidden />
+                        <div className="mx-auto w-full max-w-md rounded-xl border border-line bg-elevated px-7 py-8 text-center shadow-pop">
+                            <span className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-soft text-brand-soft-ink">
+                                <Mic className="h-5 w-5" aria-hidden />
                             </span>
-                            <p className="text-md font-medium text-ink">No transcript yet</p>
-                            <p className="mt-1 max-w-[38ch] text-base leading-relaxed text-ink-muted">
-                                Start a recording and speech is transcribed here live — on this
-                                machine, with no audio leaving it.
+                            <h2 className="font-serif text-2xl font-medium tracking-[-0.02em] text-ink">
+                                Ready to capture
+                            </h2>
+                            <p className="mx-auto mt-2 max-w-[36ch] text-base leading-relaxed text-ink-muted">
+                                Press Start recording below to transcribe microphone and system audio locally in real time.
                             </p>
-                        </>
+                            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-2xs text-ink-muted">
+                                <span className="rounded-full border border-line bg-panel px-2.5 py-1">
+                                    100% On-Device
+                                </span>
+                                <span className="rounded-full border border-line bg-panel px-2.5 py-1">
+                                    Mic + System Audio
+                                </span>
+                                <span className="rounded-full border border-line bg-panel px-2.5 py-1">
+                                    Local SQLite Storage
+                                </span>
+                            </div>
+                        </div>
                     )}
                 </div>
             ) : useVirtualization ? (

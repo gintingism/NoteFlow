@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
-import { blocksToMarkdownSafely } from "../../src/lib/blocknote-markdown";
+import { blocksToMarkdownSafely } from "../../src/core/lib/blocknote-markdown";
 
 describe("blocksToMarkdownSafely", () => {
   afterEach(() => {

@@ -1,23 +1,23 @@
 import { useState, useEffect, useRef } from 'react';
-import { useSidebar } from './Sidebar/SidebarProvider';
+import { useSidebar } from '@shell/NavigationRail/SidebarProvider';
 import { invoke } from '@tauri-apps/api/core';
-import { Button } from '@/components/ui/button';
-import { useOllamaDownload } from '@/contexts/OllamaDownloadContext';
+import { Button } from '@ui/button';
+import { useOllamaDownload } from '@core/providers/OllamaDownloadContext';
 import { BuiltInModelManager } from '@/components/BuiltInModelManager';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { useConfig } from '@/contexts/ConfigContext';
+import { Input } from '@ui/input';
+import { Label } from '@ui/label';
+import { useConfig } from '@core/providers/ConfigContext';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { ScrollArea } from '@/components/ui/scroll-area';
+} from '@ui/select';
+import { Alert, AlertDescription } from '@ui/alert';
+import { ScrollArea } from '@ui/scroll-area';
 import { Lock, Unlock, Eye, EyeOff, RefreshCw, CheckCircle2, XCircle, ChevronDown, ChevronUp, Download, ExternalLink, Check, ChevronsUpDown } from 'lucide-react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@ui/popover';
 import {
   Command,
   CommandEmpty,
@@ -25,10 +25,10 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from '@/components/ui/command';
-import { cn, isOllamaNotInstalledError } from '@/lib/utils';
+} from '@ui/command';
+import { cn, isOllamaNotInstalledError } from '@core/lib/utils';
 import { toast } from 'sonner';
-import { RECOMMENDED_SUMMARY_MODEL } from '@/lib/onboarding-summary-model';
+import { RECOMMENDED_SUMMARY_MODEL } from '@core/lib/onboarding-summary-model';
 
 export interface ModelConfig {
   provider: 'ollama' | 'groq' | 'claude' | 'openai' | 'openrouter' | 'builtin-ai' | 'custom-openai';

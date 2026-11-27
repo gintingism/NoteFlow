@@ -1,7 +1,7 @@
 'use client';
 
 import { Toaster } from 'sonner';
-import { useTheme } from '@/lib/theme';
+import { useTheme } from '@core/lib/theme';
 
 /**
  * Toasts sit bottom-right, not bottom-center: bottom-center is the recording

@@ -1,12 +1,12 @@
 'use client'
 
 import './globals.css'
-import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Serif } from 'next/font/google'
-import Sidebar from '@/components/Sidebar'
-import { SidebarProvider, useSidebar } from '@/components/Sidebar/SidebarProvider'
-import MainContent from '@/components/MainContent'
-import { THEME_INIT_SCRIPT } from '@/lib/theme'
-import { PANES_INIT_SCRIPT } from '@/lib/panes'
+import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from 'next/font/google'
+import Sidebar from '@shell/NavigationRail'
+import { SidebarProvider, useSidebar } from '@shell/NavigationRail/SidebarProvider'
+import MainContent from '@shell/StudioFrame'
+import { THEME_INIT_SCRIPT } from '@core/lib/theme'
+import { PANES_INIT_SCRIPT } from '@core/lib/panes'
 import { toast } from 'sonner'
 import "sonner/dist/styles.css"
 import { AppToaster } from '@/components/AppToaster'
@@ -14,47 +14,46 @@ import { useState, useEffect, useCallback } from 'react'
 import { usePathname } from 'next/navigation'
 import { listen, UnlistenFn } from '@tauri-apps/api/event'
 import { invoke } from '@tauri-apps/api/core'
-import { TooltipProvider } from '@/components/ui/tooltip'
-import { RecordingStateProvider } from '@/contexts/RecordingStateContext'
-import { OllamaDownloadProvider } from '@/contexts/OllamaDownloadContext'
-import { TranscriptProvider } from '@/contexts/TranscriptContext'
-import { ConfigProvider } from '@/contexts/ConfigContext'
-import { OnboardingProvider } from '@/contexts/OnboardingContext'
-import { OnboardingFlow } from '@/components/onboarding'
+import { TooltipProvider } from '@ui/tooltip'
+import { RecordingStateProvider } from '@core/providers/RecordingStateContext'
+import { OllamaDownloadProvider } from '@core/providers/OllamaDownloadContext'
+import { TranscriptProvider } from '@core/providers/TranscriptContext'
+import { ConfigProvider } from '@core/providers/ConfigContext'
+import { OnboardingProvider } from '@core/providers/OnboardingContext'
+import { OnboardingFlow } from '@features/onboarding'
 import { DownloadProgressToastProvider } from '@/components/shared/DownloadProgressToast'
 import { UpdateCheckProvider } from '@/components/UpdateCheckProvider'
-import { RecordingPostProcessingProvider } from '@/contexts/RecordingPostProcessingProvider'
-import { ImportAudioDialog, ImportDropOverlay } from '@/components/ImportAudio'
-import { ImportDialogProvider } from '@/contexts/ImportDialogContext'
-import { isAudioExtension, getAudioFormatsDisplayList } from '@/constants/audioFormats'
+import { RecordingPostProcessingProvider } from '@core/providers/RecordingPostProcessingProvider'
+import { ImportAudioDialog, ImportDropOverlay } from '@features/import-audio'
+import { ImportDialogProvider } from '@core/providers/ImportDialogContext'
+import { isAudioExtension, getAudioFormatsDisplayList } from '@core/constants/audioFormats'
 
 
-// One superfamily, three optical registers. Sans carries all UI chrome and the
-// transcript; serif sets the generated summary (a document); mono sets machine
-// facts — timestamps, model ids, device names. See /DESIGN.md.
-const plexSans = IBM_Plex_Sans({
+// NoteFlow editorial typography: Plus Jakarta Sans for studio UI chrome,
+// Newsreader optical serif for headings and summaries, JetBrains Mono for readouts.
+const uiSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
   display: 'swap',
 })
 
-const plexSerif = IBM_Plex_Serif({
+const editorialSerif = Newsreader({
   subsets: ['latin'],
-  weight: ['400', '600'],
+  weight: ['400', '500', '600'],
   style: ['normal', 'italic'],
   variable: '--font-serif',
   display: 'swap',
 })
 
-const plexMono = IBM_Plex_Mono({
+const readoutMono = JetBrains_Mono({
   subsets: ['latin'],
   weight: ['400', '500'],
   variable: '--font-mono',
   display: 'swap',
 })
 
-const fontVars = `${plexSans.variable} ${plexSerif.variable} ${plexMono.variable}`
+const fontVars = `${uiSans.variable} ${editorialSerif.variable} ${readoutMono.variable}`
 
 /**
  * Publishes the live rail width as `--rail` so the rail itself, the content

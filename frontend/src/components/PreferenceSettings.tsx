@@ -1,11 +1,11 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Switch } from "./ui/switch"
-import { Button } from "./ui/button"
+import { Switch } from "@ui/switch"
+import { Button } from "@ui/button"
 import { FolderOpen } from "lucide-react"
 import { invoke } from "@tauri-apps/api/core"
-import { useConfig, NotificationSettings } from "@/contexts/ConfigContext"
+import { useConfig, NotificationSettings } from "@core/providers/ConfigContext"
 
 export function PreferenceSettings() {
   const {

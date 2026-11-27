@@ -19,7 +19,7 @@ function readAll(dir, exts) {
 }
 
 const worker = fs.readFileSync(
-  path.join(root, 'src-tauri', 'src', 'audio', 'transcription', 'stream_worker.rs'),
+  path.join(root, 'src-tauri', 'src', 'capture', 'audio', 'transcription', 'stream_worker.rs'),
   'utf8'
 );
 const ts = readAll(path.join(root, 'src'), ['.ts', '.tsx']).join('\n');

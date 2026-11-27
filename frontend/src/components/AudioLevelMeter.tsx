@@ -1,5 +1,5 @@
 import React from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@core/lib/utils';
 
 /** Log-scaled 0..1 → 0..100, matching how loudness is actually perceived. */
 function toPercent(level: number) {

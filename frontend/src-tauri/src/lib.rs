@@ -34,29 +34,19 @@ pub(crate) use perf_trace;
 
 // Re-export async logging macros for external use (removed due to macro conflicts)
 
-// Declare audio module
+// Core domain modules
 pub mod api;
-pub mod audio;
-pub mod call_detector;
-pub mod config;
-pub mod console_utils;
-pub mod database;
-pub mod notifications;
-pub mod ollama;
-pub mod onboarding;
-pub mod openai;
-pub mod anthropic;
-pub mod groq;
-pub mod openrouter;
+pub mod capture;
+pub mod desktop;
+pub mod intelligence;
+pub mod providers;
 pub mod state;
-pub mod summary;
-pub mod transcribe_engine;
-pub mod tray;
+pub mod storage;
 pub mod utils;
 
-use audio::{list_audio_devices, AudioDevice, trigger_audio_permission};
+use capture::audio::{list_audio_devices, AudioDevice, trigger_audio_permission};
 use log::{error as log_error, info as log_info};
-use notifications::commands::NotificationManagerState;
+use desktop::notifications::commands::NotificationManagerState;
 use std::sync::Arc;
 use tauri::{AppHandle, Manager, Runtime};
 use tokio::sync::RwLock;
@@ -99,7 +89,7 @@ async fn start_recording<R: Runtime>(
     }
 
     // Call the actual audio recording system with meeting name
-    match audio::recording_commands::start_recording_with_devices_and_meeting(
+    match capture::audio::recording_commands::start_recording_with_devices_and_meeting(
         app.clone(),
         mic_device_name,
         system_device_name,
@@ -109,14 +99,14 @@ async fn start_recording<R: Runtime>(
     {
         Ok(_) => {
             RECORDING_FLAG.store(true, Ordering::SeqCst);
-            tray::update_tray_menu(&app);
+            desktop::tray::update_tray_menu(&app);
 
             log_info!("Recording started successfully");
 
             // Show recording started notification through NotificationManager
             // This respects user's notification preferences
             let notification_manager_state = app.state::<NotificationManagerState<R>>();
-            if let Err(e) = notifications::commands::show_recording_started_notification(
+            if let Err(e) = desktop::notifications::commands::show_recording_started_notification(
                 &app,
                 &notification_manager_state,
                 meeting_name.clone(),
@@ -145,15 +135,15 @@ async fn stop_recording<R: Runtime>(app: AppHandle<R>, args: RecordingArgs) -> R
     log_info!("Attempting to stop recording...");
 
     // Check the actual audio recording system state instead of the flag
-    if !audio::recording_commands::is_recording().await {
+    if !capture::audio::recording_commands::is_recording().await {
         log_info!("Recording is already stopped");
         return Ok(());
     }
 
     // Call the actual audio recording system to stop
-    match audio::recording_commands::stop_recording(
+    match capture::audio::recording_commands::stop_recording(
         app.clone(),
-        audio::recording_commands::RecordingArgs {
+        capture::audio::recording_commands::RecordingArgs {
             save_path: args.save_path.clone(),
         },
     )
@@ -161,7 +151,7 @@ async fn stop_recording<R: Runtime>(app: AppHandle<R>, args: RecordingArgs) -> R
     {
         Ok(_) => {
             RECORDING_FLAG.store(false, Ordering::SeqCst);
-            tray::update_tray_menu(&app);
+            desktop::tray::update_tray_menu(&app);
 
             // Create the save directory if it doesn't exist
             if let Some(parent) = std::path::Path::new(&args.save_path).parent() {
@@ -178,7 +168,7 @@ async fn stop_recording<R: Runtime>(app: AppHandle<R>, args: RecordingArgs) -> R
             // Show recording stopped notification through NotificationManager
             // This respects user's notification preferences
             let notification_manager_state = app.state::<NotificationManagerState<R>>();
-            if let Err(e) = notifications::commands::show_recording_stopped_notification(
+            if let Err(e) = desktop::notifications::commands::show_recording_stopped_notification(
                 &app,
                 &notification_manager_state,
             )
@@ -198,7 +188,7 @@ async fn stop_recording<R: Runtime>(app: AppHandle<R>, args: RecordingArgs) -> R
             log_error!("Failed to stop audio recording: {}", e);
             // Still update the flag even if stopping failed
             RECORDING_FLAG.store(false, Ordering::SeqCst);
-            tray::update_tray_menu(&app);
+            desktop::tray::update_tray_menu(&app);
             Err(format!("Failed to stop recording: {}", e))
         }
     }
@@ -206,7 +196,7 @@ async fn stop_recording<R: Runtime>(app: AppHandle<R>, args: RecordingArgs) -> R
 
 #[tauri::command]
 async fn is_recording() -> bool {
-    audio::recording_commands::is_recording().await
+    capture::audio::recording_commands::is_recording().await
 }
 
 #[tauri::command]
@@ -257,7 +247,7 @@ async fn start_audio_level_monitoring<R: Runtime>(
         device_names
     );
 
-    audio::simple_level_monitor::start_monitoring(app, device_names)
+    capture::audio::simple_level_monitor::start_monitoring(app, device_names)
         .await
         .map_err(|e| format!("Failed to start audio level monitoring: {}", e))
 }
@@ -266,18 +256,18 @@ async fn start_audio_level_monitoring<R: Runtime>(
 async fn stop_audio_level_monitoring() -> Result<(), String> {
     log_info!("Stopping audio level monitoring");
 
-    audio::simple_level_monitor::stop_monitoring()
+    capture::audio::simple_level_monitor::stop_monitoring()
         .await
         .map_err(|e| format!("Failed to stop audio level monitoring: {}", e))
 }
 
 #[tauri::command]
 async fn is_audio_level_monitoring() -> bool {
-    audio::simple_level_monitor::is_monitoring()
+    capture::audio::simple_level_monitor::is_monitoring()
 }
 
 
-// Transcription commands are handled by transcribe_engine::commands
+// Transcription commands are handled by intelligence::stt::commands
 
 #[tauri::command]
 async fn get_audio_devices() -> Result<Vec<AudioDevice>, String> {
@@ -321,7 +311,7 @@ async fn start_recording_with_devices_and_meeting<R: Runtime>(
                 "No devices specified, starting with defaults and meeting: {:?}",
                 meeting_name
             );
-            audio::recording_commands::start_recording_with_meeting_name(app.clone(), meeting_name)
+            capture::audio::recording_commands::start_recording_with_meeting_name(app.clone(), meeting_name)
                 .await
         }
         _ => {
@@ -331,7 +321,7 @@ async fn start_recording_with_devices_and_meeting<R: Runtime>(
                 system_device_name,
                 meeting_name
             );
-            audio::recording_commands::start_recording_with_devices_and_meeting(
+            capture::audio::recording_commands::start_recording_with_devices_and_meeting(
                 app.clone(),
                 mic_device_name,
                 system_device_name,
@@ -348,7 +338,7 @@ async fn start_recording_with_devices_and_meeting<R: Runtime>(
             // Show recording started notification through NotificationManager
             // This respects user's notification preferences
             let notification_manager_state = app.state::<NotificationManagerState<R>>();
-            if let Err(e) = notifications::commands::show_recording_started_notification(
+            if let Err(e) = desktop::notifications::commands::show_recording_started_notification(
                 &app,
                 &notification_manager_state,
                 meeting_name_for_notification.clone(),
@@ -407,9 +397,9 @@ fn log_plugin<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
         .targets([
             Target::new(TargetKind::Stdout),
             Target::new(TargetKind::LogDir {
-                // Same constant `console_utils::get_log_file_path` reports, so
+                // Same constant `desktop::console_utils::get_log_file_path` reports, so
                 // the "Reveal log file" button cannot point at the wrong file.
-                file_name: Some(console_utils::LOG_FILE_STEM.into()),
+                file_name: Some(desktop::console_utils::LOG_FILE_STEM.into()),
             }),
         ])
         .max_file_size(4 * 1024 * 1024)
@@ -418,7 +408,7 @@ fn log_plugin<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
 
     // env_logger directive syntax, restricted to the two shapes this repo
     // documents: a bare level ("debug") sets the global filter, "path=level"
-    // ("app_lib::audio=debug") sets a per-module one. Anything unparseable is
+    // ("app_lib::capture::audio=debug") sets a per-module one. Anything unparseable is
     // skipped rather than silencing the whole app.
     for directive in std::env::var("RUST_LOG").unwrap_or_default().split(',') {
         let directive = directive.trim();
@@ -456,7 +446,7 @@ pub fn run() {
                 cwd
             );
 
-            tray::focus_main_window(app);
+            desktop::tray::focus_main_window(app);
         }));
     }
 
@@ -467,33 +457,33 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(Arc::new(RwLock::new(
-            None::<notifications::manager::NotificationManager<tauri::Wry>>,
+            None::<desktop::notifications::manager::NotificationManager<tauri::Wry>>,
         )) as NotificationManagerState<tauri::Wry>)
-        .manage(audio::init_system_audio_state())
-        .manage(summary::summary_engine::ModelManagerState(Arc::new(tokio::sync::Mutex::new(None))))
+        .manage(capture::audio::init_system_audio_state())
+        .manage(intelligence::summary::summary_engine::ModelManagerState(Arc::new(tokio::sync::Mutex::new(None))))
         .setup(|_app| {
             log::info!("Starting application...");
 
             log::info!("Application setup complete");
 
             // Initialize system tray
-            if let Err(e) = tray::create_tray(_app.handle()) {
+            if let Err(e) = desktop::tray::create_tray(_app.handle()) {
                 log::error!("Failed to create system tray: {}", e);
             }
 
             // Nudge the user to record when a meeting app launches
-            call_detector::spawn(_app.handle().clone());
+            capture::call_detector::spawn(_app.handle().clone());
 
             // On Windows, keep a silent WASAPI output session active and restore Volume Mixer if stuck at 1%
             #[cfg(target_os = "windows")]
-            audio::devices::platform::init_windows_audio_session_keeper();
+            capture::audio::devices::platform::init_windows_audio_session_keeper();
 
             // Initialize notification system with proper defaults
             log::info!("Initializing notification system...");
             let app_for_notif = _app.handle().clone();
             tauri::async_runtime::spawn(async move {
                 let notif_state = app_for_notif.state::<NotificationManagerState<tauri::Wry>>();
-                match notifications::commands::initialize_notification_manager(app_for_notif.clone()).await {
+                match desktop::notifications::commands::initialize_notification_manager(app_for_notif.clone()).await {
                     Ok(manager) => {
                         // Set default consent and permissions on first launch
                         if let Err(e) = manager.set_consent(true).await {
@@ -515,21 +505,21 @@ pub fn run() {
             });
 
             // Set models directory to use app_data_dir (unified storage location)
-            transcribe_engine::commands::set_models_directory(&_app.handle());
+            intelligence::stt::commands::set_models_directory(&_app.handle());
 
             // Initialize the transcription engine on startup. This only builds
             // the engine struct; no model is loaded until one is needed.
             tauri::async_runtime::spawn(async {
-                if let Err(e) = transcribe_engine::commands::transcribe_init().await {
+                if let Err(e) = intelligence::stt::commands::transcribe_init().await {
                     log::error!("Failed to initialize transcription engine on startup: {}", e);
                 }
             });
-            audio::common::spawn_engine_idle_unloader();
+            capture::audio::common::spawn_engine_idle_unloader();
 
             // Initialize ModelManager for summary engine (async, non-blocking)
             let app_handle_for_model_manager = _app.handle().clone();
             tauri::async_runtime::spawn(async move {
-                match summary::summary_engine::commands::init_model_manager_at_startup(&app_handle_for_model_manager).await {
+                match intelligence::summary::summary_engine::commands::init_model_manager_at_startup(&app_handle_for_model_manager).await {
                     Ok(_) => log::info!("ModelManager initialized successfully at startup"),
                     Err(e) => {
                         log::warn!("Failed to initialize ModelManager at startup: {}", e);
@@ -542,7 +532,7 @@ pub fn run() {
             // #[cfg(target_os = "macos")]
             // {
             //     tauri::async_runtime::spawn(async {
-            //         if let Err(e) = audio::permissions::trigger_system_audio_permission() {
+            //         if let Err(e) = capture::audio::permissions::trigger_system_audio_permission() {
             //             log::warn!("Failed to trigger system audio permission: {}", e);
             //         }
             //     });
@@ -550,7 +540,7 @@ pub fn run() {
 
             // Initialize database (handles first launch detection and conditional setup)
             tauri::async_runtime::block_on(async {
-                database::setup::initialize_database_on_startup(&_app.handle()).await
+                storage::database::setup::initialize_database_on_startup(&_app.handle()).await
             })
             .expect("Failed to initialize database");
 
@@ -559,7 +549,7 @@ pub fn run() {
             if let Ok(resource_path) = _app.handle().path().resource_dir() {
                 let templates_dir = resource_path.join("templates");
                 log::info!("Setting bundled templates directory to: {:?}", templates_dir);
-                summary::templates::set_bundled_templates_dir(templates_dir);
+                intelligence::summary::templates::set_bundled_templates_dir(templates_dir);
             } else {
                 log::warn!("Failed to resolve resource directory for templates");
             }
@@ -579,32 +569,32 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
-            call_detector::nudge_start_recording,
-            call_detector::nudge_dismiss,
+            capture::call_detector::nudge_start_recording,
+            capture::call_detector::nudge_dismiss,
             start_recording,
             stop_recording,
             is_recording,
             get_transcription_status,
             read_audio_file,
             save_transcript,
-            transcribe_engine::commands::transcribe_init,
-            transcribe_engine::commands::transcribe_get_available_models,
-            transcribe_engine::commands::transcribe_load_model,
-            transcribe_engine::commands::transcribe_get_current_model,
-            transcribe_engine::commands::transcribe_is_model_loaded,
-            transcribe_engine::commands::transcribe_has_available_models,
-            transcribe_engine::commands::transcribe_validate_model_ready,
-            transcribe_engine::commands::transcribe_transcribe_audio,
-            transcribe_engine::commands::transcribe_builtin_models,
-            transcribe_engine::commands::transcribe_model_languages,
-            transcribe_engine::commands::transcribe_get_models_directory,
-            transcribe_engine::commands::transcribe_download_model,
-            transcribe_engine::commands::transcribe_cancel_download,
-            transcribe_engine::commands::transcribe_delete_corrupted_model,
-            transcribe_engine::commands::transcribe_search_hf,
-            transcribe_engine::commands::transcribe_get_hf_repo_files,
-            transcribe_engine::commands::transcribe_download_hf_model,
-            transcribe_engine::commands::transcribe_import_local_model,
+            intelligence::stt::commands::transcribe_init,
+            intelligence::stt::commands::transcribe_get_available_models,
+            intelligence::stt::commands::transcribe_load_model,
+            intelligence::stt::commands::transcribe_get_current_model,
+            intelligence::stt::commands::transcribe_is_model_loaded,
+            intelligence::stt::commands::transcribe_has_available_models,
+            intelligence::stt::commands::transcribe_validate_model_ready,
+            intelligence::stt::commands::transcribe_transcribe_audio,
+            intelligence::stt::commands::transcribe_builtin_models,
+            intelligence::stt::commands::transcribe_model_languages,
+            intelligence::stt::commands::transcribe_get_models_directory,
+            intelligence::stt::commands::transcribe_download_model,
+            intelligence::stt::commands::transcribe_cancel_download,
+            intelligence::stt::commands::transcribe_delete_corrupted_model,
+            intelligence::stt::commands::transcribe_search_hf,
+            intelligence::stt::commands::transcribe_get_hf_repo_files,
+            intelligence::stt::commands::transcribe_download_hf_model,
+            intelligence::stt::commands::transcribe_import_local_model,
             get_audio_devices,
             trigger_microphone_permission,
             start_recording_with_devices,
@@ -613,39 +603,39 @@ pub fn run() {
             stop_audio_level_monitoring,
             is_audio_level_monitoring,
             // Recording pause/resume commands
-            audio::recording_commands::pause_recording,
-            audio::recording_commands::resume_recording,
-            audio::recording_commands::is_recording_paused,
-            audio::recording_commands::get_recording_state,
-            audio::recording_commands::get_meeting_folder_path,
+            capture::audio::recording_commands::pause_recording,
+            capture::audio::recording_commands::resume_recording,
+            capture::audio::recording_commands::is_recording_paused,
+            capture::audio::recording_commands::get_recording_state,
+            capture::audio::recording_commands::get_meeting_folder_path,
             // Reload sync commands (retrieve transcript history and meeting name)
-            audio::recording_commands::get_transcript_history,
-            audio::recording_commands::get_recording_meeting_name,
+            capture::audio::recording_commands::get_transcript_history,
+            capture::audio::recording_commands::get_recording_meeting_name,
             // Device monitoring commands (AirPods/Bluetooth disconnect/reconnect)
-            audio::recording_commands::poll_audio_device_events,
-            audio::recording_commands::get_reconnection_status,
-            audio::recording_commands::attempt_device_reconnect,
+            capture::audio::recording_commands::poll_audio_device_events,
+            capture::audio::recording_commands::get_reconnection_status,
+            capture::audio::recording_commands::attempt_device_reconnect,
             // Playback device detection (Bluetooth warning)
-            audio::recording_commands::get_active_audio_output,
+            capture::audio::recording_commands::get_active_audio_output,
             // Capture-start measurement, debug builds only (audio/dictation_probe.rs)
             #[cfg(debug_assertions)]
-            audio::dictation_probe::dictation_probe,
+            capture::audio::dictation_probe::dictation_probe,
             // Audio recovery commands (for transcript recovery feature)
-            audio::incremental_saver::recover_audio_from_checkpoints,
-            audio::incremental_saver::cleanup_checkpoints,
-            audio::incremental_saver::has_audio_checkpoints,
-            console_utils::show_console,
-            console_utils::hide_console,
-            console_utils::toggle_console,
-            console_utils::get_log_file_path,
-            console_utils::reveal_log_file,
-            ollama::get_ollama_models,
-            ollama::pull_ollama_model,
-            ollama::delete_ollama_model,
-            ollama::get_ollama_model_context,
-            openai::openai::get_openai_models,
-            anthropic::anthropic::get_anthropic_models,
-            groq::groq::get_groq_models,
+            capture::audio::incremental_saver::recover_audio_from_checkpoints,
+            capture::audio::incremental_saver::cleanup_checkpoints,
+            capture::audio::incremental_saver::has_audio_checkpoints,
+            desktop::console_utils::show_console,
+            desktop::console_utils::hide_console,
+            desktop::console_utils::toggle_console,
+            desktop::console_utils::get_log_file_path,
+            desktop::console_utils::reveal_log_file,
+            providers::ollama::get_ollama_models,
+            providers::ollama::pull_ollama_model,
+            providers::ollama::delete_ollama_model,
+            providers::ollama::get_ollama_model_context,
+            providers::openai::openai::get_openai_models,
+            providers::anthropic::anthropic::get_anthropic_models,
+            providers::groq::groq::get_groq_models,
             api::api_get_meetings,
             api::api_search_transcripts,
             api::api_get_model_config,
@@ -669,103 +659,103 @@ pub fn run() {
             api::api_get_custom_openai_config,
             api::api_test_custom_openai_connection,
             // Summary commands
-            summary::commands::api_process_transcript,
-            summary::commands::api_get_summary,
-            summary::commands::api_save_meeting_summary,
-            summary::commands::api_get_meeting_summary_language,
-            summary::commands::api_save_meeting_summary_language,
-            summary::commands::api_get_meeting_detected_summary_language,
-            summary::commands::api_save_meeting_detected_summary_language,
-            summary::commands::api_detect_transcript_summary_language,
-            summary::commands::api_cancel_summary,
+            intelligence::summary::commands::api_process_transcript,
+            intelligence::summary::commands::api_get_summary,
+            intelligence::summary::commands::api_save_meeting_summary,
+            intelligence::summary::commands::api_get_meeting_summary_language,
+            intelligence::summary::commands::api_save_meeting_summary_language,
+            intelligence::summary::commands::api_get_meeting_detected_summary_language,
+            intelligence::summary::commands::api_save_meeting_detected_summary_language,
+            intelligence::summary::commands::api_detect_transcript_summary_language,
+            intelligence::summary::commands::api_cancel_summary,
             // Template commands
-            summary::template_commands::api_list_templates,
-            summary::template_commands::api_get_template_details,
-            summary::template_commands::api_save_template,
-            summary::template_commands::api_delete_template,
+            intelligence::summary::template_commands::api_list_templates,
+            intelligence::summary::template_commands::api_get_template_details,
+            intelligence::summary::template_commands::api_save_template,
+            intelligence::summary::template_commands::api_delete_template,
             // Built-in AI commands
-            summary::summary_engine::commands::builtin_ai_list_models,
-            summary::summary_engine::commands::builtin_ai_get_model_info,
-            summary::summary_engine::commands::builtin_ai_download_model,
-            summary::summary_engine::commands::builtin_ai_cancel_download,
-            summary::summary_engine::commands::builtin_ai_delete_model,
-            summary::summary_engine::commands::builtin_ai_is_model_ready,
-            summary::summary_engine::commands::builtin_ai_get_available_summary_model,
-            summary::summary_engine::commands::builtin_ai_get_recommended_model,
-            openrouter::get_openrouter_models,
-            audio::recording_preferences::get_recording_preferences,
-            audio::recording_preferences::set_recording_preferences,
-            audio::recording_preferences::get_default_recordings_folder_path,
-            audio::recording_preferences::open_recordings_folder,
-            audio::recording_preferences::select_recording_folder,
-            audio::recording_preferences::get_available_audio_backends,
-            audio::recording_preferences::get_current_audio_backend,
-            audio::recording_preferences::set_audio_backend,
-            audio::recording_preferences::get_audio_backend_info,
+            intelligence::summary::summary_engine::commands::builtin_ai_list_models,
+            intelligence::summary::summary_engine::commands::builtin_ai_get_model_info,
+            intelligence::summary::summary_engine::commands::builtin_ai_download_model,
+            intelligence::summary::summary_engine::commands::builtin_ai_cancel_download,
+            intelligence::summary::summary_engine::commands::builtin_ai_delete_model,
+            intelligence::summary::summary_engine::commands::builtin_ai_is_model_ready,
+            intelligence::summary::summary_engine::commands::builtin_ai_get_available_summary_model,
+            intelligence::summary::summary_engine::commands::builtin_ai_get_recommended_model,
+            providers::openrouter::get_openrouter_models,
+            capture::audio::recording_preferences::get_recording_preferences,
+            capture::audio::recording_preferences::set_recording_preferences,
+            capture::audio::recording_preferences::get_default_recordings_folder_path,
+            capture::audio::recording_preferences::open_recordings_folder,
+            capture::audio::recording_preferences::select_recording_folder,
+            capture::audio::recording_preferences::get_available_audio_backends,
+            capture::audio::recording_preferences::get_current_audio_backend,
+            capture::audio::recording_preferences::set_audio_backend,
+            capture::audio::recording_preferences::get_audio_backend_info,
             // Language preference commands
             set_language_preference,
             // Notification system commands
-            notifications::commands::get_notification_settings,
-            notifications::commands::set_notification_settings,
-            notifications::commands::request_notification_permission,
-            notifications::commands::show_notification,
-            notifications::commands::show_test_notification,
-            notifications::commands::is_dnd_active,
-            notifications::commands::get_system_dnd_status,
-            notifications::commands::set_manual_dnd,
-            notifications::commands::set_notification_consent,
-            notifications::commands::clear_notifications,
-            notifications::commands::is_notification_system_ready,
-            notifications::commands::initialize_notification_manager_manual,
-            notifications::commands::test_notification_with_auto_consent,
-            notifications::commands::get_notification_stats,
+            desktop::notifications::commands::get_notification_settings,
+            desktop::notifications::commands::set_notification_settings,
+            desktop::notifications::commands::request_notification_permission,
+            desktop::notifications::commands::show_notification,
+            desktop::notifications::commands::show_test_notification,
+            desktop::notifications::commands::is_dnd_active,
+            desktop::notifications::commands::get_system_dnd_status,
+            desktop::notifications::commands::set_manual_dnd,
+            desktop::notifications::commands::set_notification_consent,
+            desktop::notifications::commands::clear_notifications,
+            desktop::notifications::commands::is_notification_system_ready,
+            desktop::notifications::commands::initialize_notification_manager_manual,
+            desktop::notifications::commands::test_notification_with_auto_consent,
+            desktop::notifications::commands::get_notification_stats,
             // System audio capture commands
-            audio::system_audio_commands::start_system_audio_capture_command,
-            audio::system_audio_commands::list_system_audio_devices_command,
-            audio::system_audio_commands::check_system_audio_permissions_command,
-            audio::system_audio_commands::start_system_audio_monitoring,
-            audio::system_audio_commands::stop_system_audio_monitoring,
-            audio::system_audio_commands::get_system_audio_monitoring_status,
+            capture::audio::system_audio_commands::start_system_audio_capture_command,
+            capture::audio::system_audio_commands::list_system_audio_devices_command,
+            capture::audio::system_audio_commands::check_system_audio_permissions_command,
+            capture::audio::system_audio_commands::start_system_audio_monitoring,
+            capture::audio::system_audio_commands::stop_system_audio_monitoring,
+            capture::audio::system_audio_commands::get_system_audio_monitoring_status,
             // Screen Recording permission commands
-            audio::permissions::check_screen_recording_permission_command,
-            audio::permissions::request_screen_recording_permission_command,
-            audio::permissions::trigger_system_audio_permission_command,
+            capture::audio::permissions::check_screen_recording_permission_command,
+            capture::audio::permissions::request_screen_recording_permission_command,
+            capture::audio::permissions::trigger_system_audio_permission_command,
             // Database import commands
-            database::commands::get_speaker_names,
-            database::commands::set_speaker_name,
-            database::commands::check_first_launch,
-            database::commands::select_legacy_database_path,
-            database::commands::detect_legacy_database,
-            database::commands::check_default_legacy_database,
-            database::commands::check_homebrew_database,
-            database::commands::import_and_initialize_database,
-            database::commands::initialize_fresh_database,
+            storage::database::commands::get_speaker_names,
+            storage::database::commands::set_speaker_name,
+            storage::database::commands::check_first_launch,
+            storage::database::commands::select_legacy_database_path,
+            storage::database::commands::detect_legacy_database,
+            storage::database::commands::check_default_legacy_database,
+            storage::database::commands::check_homebrew_database,
+            storage::database::commands::import_and_initialize_database,
+            storage::database::commands::initialize_fresh_database,
             // Database and Models path commands
-            database::commands::get_database_directory,
-            database::commands::open_database_folder,
-            transcribe_engine::commands::open_models_folder,
+            storage::database::commands::get_database_directory,
+            storage::database::commands::open_database_folder,
+            intelligence::stt::commands::open_models_folder,
             // Onboarding commands
-            onboarding::get_onboarding_status,
-            onboarding::save_onboarding_status_cmd,
-            onboarding::reset_onboarding_status_cmd,
-            onboarding::complete_onboarding,
+            storage::onboarding::get_onboarding_status,
+            storage::onboarding::save_onboarding_status_cmd,
+            storage::onboarding::reset_onboarding_status_cmd,
+            storage::onboarding::complete_onboarding,
             // System settings commands
             #[cfg(target_os = "macos")]
             utils::open_system_settings,
             // Retranscription commands
-            audio::retranscription::start_retranscription_command,
-            audio::retranscription::cancel_retranscription_command,
-            audio::retranscription::is_retranscription_in_progress_command,
-            audio::diarization::label_speakers_command,
-            audio::diarization::is_diarizer_downloaded_command,
-            audio::diarization::diarizer_size_mb,
-            audio::diarization::download_diarizer_command,
+            capture::audio::retranscription::start_retranscription_command,
+            capture::audio::retranscription::cancel_retranscription_command,
+            capture::audio::retranscription::is_retranscription_in_progress_command,
+            capture::audio::diarization::label_speakers_command,
+            capture::audio::diarization::is_diarizer_downloaded_command,
+            capture::audio::diarization::diarizer_size_mb,
+            capture::audio::diarization::download_diarizer_command,
             // Import audio commands
-            audio::import::select_and_validate_audio_command,
-            audio::import::validate_audio_file_command,
-            audio::import::start_import_audio_command,
-            audio::import::cancel_import_command,
-            audio::import::is_import_in_progress_command,
+            capture::audio::import::select_and_validate_audio_command,
+            capture::audio::import::validate_audio_file_command,
+            capture::audio::import::start_import_audio_command,
+            capture::audio::import::cancel_import_command,
+            capture::audio::import::is_import_in_progress_command,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
@@ -773,7 +763,7 @@ pub fn run() {
             match event {
                 #[cfg(target_os = "macos")]
                 tauri::RunEvent::Reopen { .. } => {
-                    tray::focus_main_window(_app_handle);
+                    desktop::tray::focus_main_window(_app_handle);
                 }
                 tauri::RunEvent::Exit => {
                     log::info!("Application exiting, cleaning up resources...");
@@ -792,7 +782,7 @@ pub fn run() {
 
                         // Clean up sidecar
                         log::info!("Cleaning up sidecar...");
-                        if let Err(e) = summary::summary_engine::force_shutdown_sidecar().await {
+                        if let Err(e) = intelligence::summary::summary_engine::force_shutdown_sidecar().await {
                             log::error!("Failed to force shutdown sidecar: {}", e);
                         }
                     });

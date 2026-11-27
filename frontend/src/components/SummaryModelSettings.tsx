@@ -6,8 +6,8 @@ import { toast } from 'sonner';
 import { ModelConfig, ModelSettingsModal } from '@/components/ModelSettingsModal';
 import { SummaryLanguageSettings } from '@/components/SummaryLanguageSettings';
 import { SummaryTemplateSettings } from '@/components/SummaryTemplateSettings';
-import { Switch } from './ui/switch';
-import { useConfig } from '@/contexts/ConfigContext';
+import { Switch } from '@ui/switch';
+import { useConfig } from '@core/providers/ConfigContext';
 
 interface SummaryModelSettingsProps {
   refetchTrigger?: number; // Change this to trigger refetch
