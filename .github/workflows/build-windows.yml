@@ -521,17 +521,17 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pnpm-store-
 
-      - name: Install Rust 1.90.0
+      - name: Install Rust 1.94.1
         uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: "1.90.0"
+          toolchain: "1.94.1"
           targets: x86_64-pc-windows-msvc
 
       - name: Rust cache
         uses: swatinem/rust-cache@v2
         with:
           workspaces: ". -> target"
-          key: windows-x64-1.90-v4
+          key: windows-x64-1.94-v5
 
       - name: Install Vulkan SDK
         if: ${{ steps.accel-profile.outputs.is_vulkan == 'true' }}
