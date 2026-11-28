@@ -52,6 +52,8 @@ const DICTIONARY = {
     active: 'Active',
     multilingualId: 'Multilingual / ID',
     englishEu: 'English / EU',
+    openTranscriptFolder: 'Models folder',
+    openLlmFolder: 'LLM folder',
 
     // Live Hugging Face discovery
     hfDiscoveryTitle: 'Live Hugging Face GGUF Discovery',
@@ -72,6 +74,8 @@ const DICTIONARY = {
     shortcutHome: 'Open Capture Studio',
     shortcutSettings: 'Open Settings',
     shortcutLanguage: 'Switch language (EN / ID)',
+    shortcutTranscriptFolder: 'Open transcript models folder',
+    shortcutLlmFolder: 'Open LLM summary models folder',
     shortcutHelp: 'Show keyboard shortcuts',
   },
   id: {
@@ -119,6 +123,8 @@ const DICTIONARY = {
     active: 'Aktif',
     multilingualId: 'Multibahasa / ID',
     englishEu: 'Inggris / EU',
+    openTranscriptFolder: 'Folder model ASR',
+    openLlmFolder: 'Folder model LLM',
 
     // Live Hugging Face discovery
     hfDiscoveryTitle: 'Pencarian Live GGUF Hugging Face',
@@ -139,6 +145,8 @@ const DICTIONARY = {
     shortcutHome: 'Buka Studio Rekaman',
     shortcutSettings: 'Buka Pengaturan',
     shortcutLanguage: 'Ganti bahasa (ID / EN)',
+    shortcutTranscriptFolder: 'Buka folder model transkripsi',
+    shortcutLlmFolder: 'Buka folder model LLM ringkasan',
     shortcutHelp: 'Tampilkan pintasan keyboard',
   },
 } as const;

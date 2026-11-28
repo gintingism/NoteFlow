@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { Cpu, Globe, RefreshCw, Check } from 'lucide-react';
+import { Cpu, Globe, RefreshCw, Check, FolderOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@ui/button';
 import { useLocale } from '@core/providers/LocaleContext';
@@ -136,6 +136,25 @@ export function HardwareRecommendationBanner({
           >
             <Globe className="h-3.5 w-3.5" aria-hidden />
             {multilingual ? t('multilingualId') : t('englishEu')}
+          </Button>
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() =>
+              invoke(
+                mode === 'transcription' ? 'open_models_folder' : 'open_summary_models_folder'
+              ).catch((err) =>
+                toast.error('Could not open models folder', {
+                  description: String(err),
+                })
+              )
+            }
+            title={mode === 'transcription' ? 'Ctrl+Shift+T' : 'Ctrl+Shift+M'}
+          >
+            <FolderOpen className="h-3.5 w-3.5" aria-hidden />
+            {mode === 'transcription' ? t('openTranscriptFolder') : t('openLlmFolder')}
           </Button>
 
           <Button

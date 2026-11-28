@@ -308,6 +308,36 @@ pub async fn get_hf_summary_repo_files_cmd(
     })
 }
 
+/// Open the local LLM summary models directory in the OS file manager, creating
+/// it first if no summary models have been downloaded yet.
+#[tauri::command]
+pub async fn open_summary_models_folder<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
+    let app_data_dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| format!("Failed to resolve app data dir: {e}"))?;
+    let dir = crate::intelligence::summary::summary_engine::models::get_models_directory(
+        &app_data_dir,
+    );
+    if !dir.exists() {
+        std::fs::create_dir_all(&dir)
+            .map_err(|e| format!("Failed to create summary models folder: {e}"))?;
+    }
+
+    #[cfg(target_os = "macos")]
+    let program = "open";
+    #[cfg(target_os = "windows")]
+    let program = "explorer";
+    #[cfg(target_os = "linux")]
+    let program = "xdg-open";
+
+    std::process::Command::new(program)
+        .arg(&dir)
+        .spawn()
+        .map_err(|e| format!("Failed to open summary models folder: {e}"))?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

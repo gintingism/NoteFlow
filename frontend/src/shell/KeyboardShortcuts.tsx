@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { invoke } from '@tauri-apps/api/core';
 import { Keyboard } from 'lucide-react';
+import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@ui/dialog';
 import { useSidebar } from '@shell/NavigationRail/SidebarProvider';
 import { useLocale, TranslationKey } from '@core/providers/LocaleContext';
@@ -21,6 +23,8 @@ const SHORTCUTS: ShortcutSpec[] = [
   { keys: ['Ctrl', '1'], labelKey: 'shortcutHome' },
   { keys: ['Ctrl', ','], labelKey: 'shortcutSettings' },
   { keys: ['Ctrl', 'Shift', 'L'], labelKey: 'shortcutLanguage' },
+  { keys: ['Ctrl', 'Shift', 'T'], labelKey: 'shortcutTranscriptFolder' },
+  { keys: ['Ctrl', 'Shift', 'M'], labelKey: 'shortcutLlmFolder' },
   { keys: ['Ctrl', '/'], labelKey: 'shortcutHelp' },
 ];
 
@@ -83,6 +87,28 @@ export function KeyboardShortcuts() {
       if (e.shiftKey && e.key.toLowerCase() === 'l') {
         e.preventDefault();
         toggleLocale();
+        return;
+      }
+
+      // Ctrl/Cmd + Shift + T: open transcript models folder
+      if (e.shiftKey && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        invoke('open_models_folder').catch((err) =>
+          toast.error('Failed to open transcript models folder', {
+            description: String(err),
+          })
+        );
+        return;
+      }
+
+      // Ctrl/Cmd + Shift + M: open LLM summary models folder
+      if (e.shiftKey && e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        invoke('open_summary_models_folder').catch((err) =>
+          toast.error('Failed to open LLM models folder', {
+            description: String(err),
+          })
+        );
         return;
       }
 
