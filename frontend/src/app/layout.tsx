@@ -1,7 +1,6 @@
 'use client'
 
 import './globals.css'
-import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from 'next/font/google'
 import Sidebar from '@shell/NavigationRail'
 import { SidebarProvider, useSidebar } from '@shell/NavigationRail/SidebarProvider'
 import MainContent from '@shell/StudioFrame'
@@ -29,31 +28,8 @@ import { ImportDialogProvider } from '@core/providers/ImportDialogContext'
 import { isAudioExtension, getAudioFormatsDisplayList } from '@core/constants/audioFormats'
 
 
-// NoteFlow editorial typography: Plus Jakarta Sans for studio UI chrome,
-// Newsreader optical serif for headings and summaries, JetBrains Mono for readouts.
-const uiSans = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
-  display: 'swap',
-})
-
-const editorialSerif = Newsreader({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  style: ['normal', 'italic'],
-  variable: '--font-serif',
-  display: 'swap',
-})
-
-const readoutMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-mono',
-  display: 'swap',
-})
-
-const fontVars = `${uiSans.variable} ${editorialSerif.variable} ${readoutMono.variable}`
+// Typography tokens (`--font-sans`, `--font-serif`, `--font-mono`) are defined
+// directly in globals.css so builds stay 100% offline and deterministic.
 
 /**
  * Publishes the live rail width as `--rail` so the rail itself, the content
@@ -294,7 +270,7 @@ export default function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${fontVars} font-sans`}>
+      <body className="font-sans">
         {/* Resolves the theme before first paint — no flash of the wrong one. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {/* Same trick for dragged pane widths — no flash of the default rail. */}

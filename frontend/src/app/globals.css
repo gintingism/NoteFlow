@@ -13,6 +13,11 @@
 
 @layer base {
   :root {
+    /* --- editorial typography stacks (offline, zero network flakiness) - */
+    --font-sans: 'Plus Jakarta Sans', 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Newsreader', Georgia, Cambria, 'Times New Roman', serif;
+    --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, ui-monospace, monospace;
+
     /* --- warm paper neutrals · light ----------------------------------- */
     --bg: 0.982 0.006 80;           /* #FAF8F4 warm paper canvas */
     --panel: 0.952 0.01 75;         /* #F3EFE8 warm sand rail */
