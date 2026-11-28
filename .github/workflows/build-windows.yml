@@ -521,17 +521,17 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pnpm-store-
 
-      - name: Install Rust stable
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.90.0
+        uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: "1.90.0"
           targets: x86_64-pc-windows-msvc
 
       - name: Rust cache
         uses: swatinem/rust-cache@v2
         with:
           workspaces: ". -> target"
-          # Bumped with GGML_NATIVE=OFF — see the comment in build.yml.
-          key: windows-x64-vulkan-v3
+          key: windows-x64-1.90-v4
 
       - name: Install Vulkan SDK
         if: ${{ steps.accel-profile.outputs.is_vulkan == 'true' }}
