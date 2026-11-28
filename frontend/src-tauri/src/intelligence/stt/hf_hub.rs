@@ -75,6 +75,49 @@ pub async fn search_hf_models(query: &str, limit: usize) -> Result<Vec<HfModelIt
     Ok(items)
 }
 
+/// Search Hugging Face GGUF text-generation models for local summarization.
+pub async fn search_hf_summary_models(query: &str, limit: usize) -> Result<Vec<HfModelItem>> {
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(15))
+        .user_agent(USER_AGENT)
+        .build()?;
+
+    let trimmed = query.trim();
+    let limit_str = limit.clamp(1, 30).to_string();
+
+    let url = if trimmed.is_empty() {
+        format!(
+            "{}/models?filter=gguf&pipeline_tag=text-generation&sort=downloads&direction=-1&limit={}",
+            HF_API_BASE, limit_str
+        )
+    } else {
+        let encoded: String = trimmed
+            .chars()
+            .map(|c| match c {
+                ' ' => '+',
+                'a'..='z' | 'A'..='Z' | '0'..='9' | '-' | '_' | '.' | '~' => c,
+                _ => '+',
+            })
+            .collect();
+        format!(
+            "{}/models?search={}&filter=gguf&pipeline_tag=text-generation&sort=downloads&direction=-1&limit={}&full=false",
+            HF_API_BASE, encoded, limit_str
+        )
+    };
+
+    info!("Searching Hugging Face summary GGUF models (url: '{}')", url);
+    let resp = client.get(&url).send().await?;
+    if !resp.status().is_success() {
+        return Err(anyhow!(
+            "Hugging Face API returned error status: {}",
+            resp.status()
+        ));
+    }
+
+    let items: Vec<HfModelItem> = resp.json().await?;
+    Ok(items)
+}
+
 /// List files in a Hugging Face repository, filtering for GGUF and audio model files.
 pub async fn get_hf_repo_files(repo_id: &str) -> Result<Vec<HfFileItem>> {
     let client = reqwest::Client::builder()

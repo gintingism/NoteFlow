@@ -7,6 +7,7 @@ import { ModelConfig, ModelSettingsModal } from '@/components/ModelSettingsModal
 import { SummaryLanguageSettings } from '@/components/SummaryLanguageSettings';
 import { SummaryTemplateSettings } from '@/components/SummaryTemplateSettings';
 import { HardwareRecommendationBanner } from '@/components/HardwareRecommendationBanner';
+import { HfSummaryDiscovery } from '@/components/HfSummaryDiscovery';
 import { Switch } from '@ui/switch';
 import { useConfig } from '@core/providers/ConfigContext';
 
@@ -164,6 +165,8 @@ export function SummaryModelSettings({ refetchTrigger }: SummaryModelSettingsPro
           skipInitialFetch={true}
         />
       </div>
+
+      <HfSummaryDiscovery />
 
       <SummaryTemplateSettings />
     </div>

@@ -63,6 +63,28 @@ pub struct RemoteCatalogStatus {
     pub tiers_count: usize,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct HfSummaryFileItem {
+    pub path: String,
+    pub size_mb: u64,
+    pub fits_ram: bool,
+    pub download_url: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct HfSummaryRepoFiles {
+    pub repo_id: String,
+    pub memory_gb: u8,
+    pub max_recommended_mb: u64,
+    pub files: Vec<HfSummaryFileItem>,
+}
+
+/// Conservative GGUF file size budget: 60% of total RAM in MiB so OS + KV cache
+/// stay out of heavy swap.
+pub fn max_recommended_gguf_mb(memory_gb: u8) -> u64 {
+    ((memory_gb as u64) * 1024 * 60) / 100
+}
+
 fn gpu_label(gpu: GpuType) -> &'static str {
     match gpu {
         GpuType::Metal => "Metal",
@@ -232,6 +254,60 @@ pub async fn refresh_remote_model_catalog<R: Runtime>(
     }
 }
 
+/// Search Hugging Face live for GGUF text-generation models suitable for summarization.
+#[tauri::command]
+pub async fn search_hf_summary_models_cmd(
+    query: String,
+    limit: Option<usize>,
+) -> Result<Vec<crate::intelligence::stt::hf_hub::HfModelItem>, String> {
+    crate::intelligence::stt::hf_hub::search_hf_summary_models(&query, limit.unwrap_or(12))
+        .await
+        .map_err(|e| format!("Hugging Face search failed: {e}"))
+}
+
+/// List `.gguf` files in a Hugging Face repo annotated with whether each file
+/// fits within 60% of this PC's RAM.
+#[tauri::command]
+pub async fn get_hf_summary_repo_files_cmd(
+    repo_id: String,
+) -> Result<HfSummaryRepoFiles, String> {
+    let profile = HardwareProfile::detect();
+    let max_mb = max_recommended_gguf_mb(profile.memory_gb);
+    let raw_files = crate::intelligence::stt::hf_hub::get_hf_repo_files(&repo_id)
+        .await
+        .map_err(|e| format!("Failed to list repo files: {e}"))?;
+
+    let mut files: Vec<HfSummaryFileItem> = raw_files
+        .into_iter()
+        .filter(|f| f.path.ends_with(".gguf"))
+        .map(|f| {
+            let size_mb = f.size.unwrap_or(0) / (1024 * 1024);
+            let fits_ram = size_mb > 0 && size_mb <= max_mb;
+            let download_url = format!(
+                "https://huggingface.co/{}/resolve/main/{}",
+                repo_id.trim(),
+                f.path
+            );
+            HfSummaryFileItem {
+                path: f.path,
+                size_mb,
+                fits_ram,
+                download_url,
+            }
+        })
+        .collect();
+
+    // Surface RAM-fitting files first, then smallest-to-largest within each group.
+    files.sort_by(|a, b| b.fits_ram.cmp(&a.fits_ram).then(a.size_mb.cmp(&b.size_mb)));
+
+    Ok(HfSummaryRepoFiles {
+        repo_id,
+        memory_gb: profile.memory_gb,
+        max_recommended_mb: max_mb,
+        files,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -263,5 +339,9 @@ mod tests {
         let studio = resolve_recommendation(&catalog, 32, 16, GpuType::Metal, true, "bundled");
         assert_eq!(studio.tier_id, "studio");
         assert_eq!(studio.summary_model, "gemma4:26b-a4b");
+
+        assert_eq!(max_recommended_gguf_mb(4), 2457);
+        assert_eq!(max_recommended_gguf_mb(8), 4915);
+        assert_eq!(max_recommended_gguf_mb(16), 9830);
     }
 }

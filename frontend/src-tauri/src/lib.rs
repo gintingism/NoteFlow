@@ -684,6 +684,8 @@ pub fn run() {
             intelligence::summary::summary_engine::commands::builtin_ai_get_recommended_model,
             intelligence::recommender::get_hardware_recommendation,
             intelligence::recommender::refresh_remote_model_catalog,
+            intelligence::recommender::search_hf_summary_models_cmd,
+            intelligence::recommender::get_hf_summary_repo_files_cmd,
             providers::openrouter::get_openrouter_models,
             capture::audio::recording_preferences::get_recording_preferences,
             capture::audio::recording_preferences::set_recording_preferences,
