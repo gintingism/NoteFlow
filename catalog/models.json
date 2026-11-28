@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-11-28",
+  "source": "https://raw.githubusercontent.com/gintingism/NoteFlow/main/catalog/models.json",
+  "tiers": [
+    {
+      "id": "eco",
+      "label": "Eco",
+      "max_ram_gb": 6,
+      "context_size": 4096,
+      "asr_english": "moonshine-streaming-tiny-q8",
+      "asr_multilingual": "qwen3-asr-0.6b-q4",
+      "summary_english": "lfm2.5:2.6b",
+      "summary_multilingual": "qwen3.5:2b",
+      "note": "Lightweight models for 4-6 GB RAM laptops and CPU-only systems."
+    },
+    {
+      "id": "balanced",
+      "label": "Balanced",
+      "max_ram_gb": 14,
+      "context_size": 8192,
+      "asr_english": "parakeet-tdt-0.6b-v3-q8",
+      "asr_multilingual": "whisper-large-v3-turbo-q4",
+      "summary_english": "gemma4:e2b",
+      "summary_multilingual": "qwen3.5:4b",
+      "note": "Best accuracy-to-memory ratio for 8-12 GB RAM everyday laptops."
+    },
+    {
+      "id": "workstation",
+      "label": "Workstation",
+      "max_ram_gb": 28,
+      "context_size": 16384,
+      "asr_english": "parakeet-tdt-0.6b-v3-q8",
+      "asr_multilingual": "qwen3-asr-1.7b-q8",
+      "summary_english": "gemma4:e4b",
+      "summary_multilingual": "qwen3.5:9b",
+      "note": "High-accuracy transcription and 32K-capable summarization for 16-24 GB RAM / GPU systems."
+    },
+    {
+      "id": "studio",
+      "label": "Studio",
+      "max_ram_gb": 255,
+      "context_size": 32768,
+      "asr_english": "granite-speech-4.1-2b-plus-q8",
+      "asr_multilingual": "whisper-large-v3-turbo-q8",
+      "summary_english": "gemma4:26b-a4b",
+      "summary_multilingual": "gemma4:26b-a4b",
+      "note": "Top-tier MoE summarization and studio-grade speech recognition for 32 GB+ RAM workstations."
+    }
+  ]
+}

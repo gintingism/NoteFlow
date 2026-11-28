@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { ModelConfig, ModelSettingsModal } from '@/components/ModelSettingsModal';
 import { SummaryLanguageSettings } from '@/components/SummaryLanguageSettings';
 import { SummaryTemplateSettings } from '@/components/SummaryTemplateSettings';
+import { HardwareRecommendationBanner } from '@/components/HardwareRecommendationBanner';
 import { Switch } from '@ui/switch';
 import { useConfig } from '@core/providers/ConfigContext';
 
@@ -125,6 +126,19 @@ export function SummaryModelSettings({ refetchTrigger }: SummaryModelSettingsPro
 
   return (
     <div className='flex flex-col gap-4'>
+      <HardwareRecommendationBanner
+        mode="summary"
+        currentModel={modelConfig.provider === 'builtin-ai' ? modelConfig.model : undefined}
+        onApply={(recommendedModel) =>
+          handleSaveModelConfig({
+            ...modelConfig,
+            provider: 'builtin-ai',
+            model: recommendedModel,
+            apiKey: null,
+          })
+        }
+      />
+
       <div className="bg-elevated rounded-lg border border-line p-6 shadow-sm">
         <div className="flex items-center justify-between">
           <div>

@@ -7,6 +7,7 @@ import { Label } from '@ui/label';
 import { Eye, EyeOff, Lock, Unlock } from 'lucide-react';
 import TranscriptionModelManager from './TranscriptionModelManager';
 import { SpeakerLabelSettings } from './SpeakerLabelSettings';
+import { HardwareRecommendationBanner } from './HardwareRecommendationBanner';
 import { configService } from '@core/services/configService';
 
 
@@ -139,6 +140,12 @@ export function TranscriptSettings({ transcriptModelConfig, setTranscriptModelCo
                 {/* <div className="flex justify-between items-center mb-4">
                     <h3 className="text-lg font-semibold text-ink">Transcript Settings</h3>
                 </div> */}
+                <HardwareRecommendationBanner
+                    mode="transcription"
+                    currentModel={transcriptModelConfig.model}
+                    onApply={(model) => handleModelSelect(model, 'local')}
+                />
+
                 <div className="pb-6">
                     <SpeakerLabelSettings />
                 </div>

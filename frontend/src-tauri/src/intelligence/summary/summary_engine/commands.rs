@@ -16,12 +16,8 @@ pub(crate) fn summary_model_priority(model_name: &str) -> u8 {
     }
 }
 
-// Note: everyone gets the small tier. Was a RAM check that handed >=16GB
-// machines E4B, but that made first launch a 5.3 GiB download for half the users
-// and split the "which model do I have" story in two. Bring the tiering back if
-// summary quality complaints show up.
 pub(crate) fn get_recommended_summary_model_for_current_system() -> Result<&'static str, String> {
-    Ok(crate::storage::config::DEFAULT_SUMMARY_MODEL)
+    Ok(crate::intelligence::recommender::recommend_summary_model_for_current_system())
 }
 
 // ============================================================================
