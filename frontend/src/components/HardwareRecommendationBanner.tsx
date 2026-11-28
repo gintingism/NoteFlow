@@ -5,6 +5,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { Cpu, Globe, RefreshCw, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@ui/button';
+import { useLocale } from '@core/providers/LocaleContext';
 
 export interface HardwareRecommendation {
   tier_id: string;
@@ -43,6 +44,7 @@ export function HardwareRecommendationBanner({
   const [rec, setRec] = useState<HardwareRecommendation | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isApplying, setIsApplying] = useState(false);
+  const { t } = useLocale();
 
   const loadRecommendation = useCallback(async (isMulti: boolean) => {
     try {
@@ -101,7 +103,7 @@ export function HardwareRecommendationBanner({
               <Cpu className="h-3.5 w-3.5" aria-hidden />
             </span>
             <h4 className="font-serif text-md font-medium text-ink">
-              Recommended for this PC
+              {t('recommendedForPc')}
             </h4>
             <span className="rounded-full bg-brand-soft px-2 py-0.5 text-2xs font-medium text-brand-soft-ink">
               {rec.tier_label}
@@ -112,7 +114,7 @@ export function HardwareRecommendationBanner({
           </div>
 
           <p className="text-sm text-ink-muted">
-            Best match:{' '}
+            {t('bestMatch')}{' '}
             <code className="readout rounded bg-sunken px-1.5 py-0.5 text-xs text-ink">
               {targetModel}
             </code>
@@ -133,7 +135,7 @@ export function HardwareRecommendationBanner({
             title="Switch between Multilingual (Indonesian/Global) and English/European recommendation"
           >
             <Globe className="h-3.5 w-3.5" aria-hidden />
-            {multilingual ? 'Multilingual / ID' : 'English / EU'}
+            {multilingual ? t('multilingualId') : t('englishEu')}
           </Button>
 
           <Button
@@ -145,7 +147,7 @@ export function HardwareRecommendationBanner({
             title={`Catalog ${rec.catalog_updated_at} (${rec.catalog_source})`}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} aria-hidden />
-            Check updates
+            {t('checkUpdates')}
           </Button>
 
           <Button
@@ -157,10 +159,10 @@ export function HardwareRecommendationBanner({
             {isAlreadySelected ? (
               <>
                 <Check className="h-3.5 w-3.5" aria-hidden />
-                Active
+                {t('active')}
               </>
             ) : (
-              'Use recommended'
+              t('useRecommended')
             )}
           </Button>
         </div>

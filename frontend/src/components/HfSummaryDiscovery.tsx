@@ -6,6 +6,7 @@ import { ExternalLink, Loader2, Search, ChevronDown, ChevronRight, CheckCircle2,
 import { toast } from 'sonner';
 import { Button } from '@ui/button';
 import { Input } from '@ui/input';
+import { useLocale } from '@core/providers/LocaleContext';
 
 interface HfModelItem {
   id: string;
@@ -37,6 +38,7 @@ export function HfSummaryDiscovery() {
   const [expandedRepo, setExpandedRepo] = useState<string | null>(null);
   const [repoFiles, setRepoFiles] = useState<Record<string, HfSummaryRepoFiles>>({});
   const [loadingRepo, setLoadingRepo] = useState<string | null>(null);
+  const { t } = useLocale();
 
   const runSearch = async (searchQuery: string) => {
     setSearching(true);
@@ -95,14 +97,14 @@ export function HfSummaryDiscovery() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-serif text-md font-medium text-ink">
-            Live Hugging Face GGUF Discovery
+            {t('hfDiscoveryTitle')}
           </h3>
           <p className="mt-0.5 text-sm text-ink-muted">
-            Search live GGUF summary models on Hugging Face with automatic RAM-fit filtering.
+            {t('hfDiscoveryDesc')}
           </p>
         </div>
         <Button type="button" variant="outline" size="sm" onClick={handleToggle}>
-          {open ? 'Hide Hub' : 'Browse Hugging Face'}
+          {open ? t('hideHub') : t('browseHf')}
         </Button>
       </div>
 
@@ -127,7 +129,7 @@ export function HfSummaryDiscovery() {
               ) : (
                 <Search className="h-3.5 w-3.5" aria-hidden />
               )}
-              Search
+              {t('search')}
             </Button>
           </form>
 
@@ -224,7 +226,7 @@ export function HfSummaryDiscovery() {
                                         : 'rounded-full bg-warn-soft px-2 py-0.5 text-2xs font-medium text-warn-ink'
                                     }
                                   >
-                                    {file.fits_ram ? 'Fits RAM' : 'Too large'}
+                                    {file.fits_ram ? t('fitsRam') : t('tooLarge')}
                                   </span>
                                   <Button
                                     type="button"

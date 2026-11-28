@@ -2,20 +2,23 @@
 
 import React from 'react';
 import { usePathname } from 'next/navigation';
-import { HardDrive, Mic, FileText, SlidersHorizontal } from 'lucide-react';
+import { HardDrive, Mic, FileText, SlidersHorizontal, Keyboard, Languages } from 'lucide-react';
 import { useConfig } from '@core/providers/ConfigContext';
 import { useRecordingState } from '@core/providers/RecordingStateContext';
 import { useSidebar } from '@shell/NavigationRail/SidebarProvider';
+import { useLocale } from '@core/providers/LocaleContext';
+import { openShortcutsDialog } from '@shell/KeyboardShortcuts';
 
 /**
  * Editorial workspace header bar rendered above the active route content.
- * Displays studio context, active local/cloud engine readout, and live state.
+ * Displays studio context, active engine readout, EN/ID switcher, and shortcuts trigger.
  */
 export function WorkspaceHeader() {
   const pathname = usePathname();
   const { transcriptModelConfig } = useConfig();
   const { isRecording } = useRecordingState();
   const { currentMeeting } = useSidebar();
+  const { locale, toggleLocale, t } = useLocale();
 
   const isSettings = pathname?.startsWith('/settings');
   const isMeetingView =
@@ -23,10 +26,10 @@ export function WorkspaceHeader() {
   const isLocal = transcriptModelConfig.provider === 'local';
 
   const sectionLabel = isSettings
-    ? 'Workspace Settings'
+    ? t('workspaceSettings')
     : isMeetingView
-      ? currentMeeting?.title || 'Meeting Document'
-      : 'Capture Studio';
+      ? currentMeeting?.title || t('meetingDocument')
+      : t('captureStudio');
 
   const SectionIcon = isSettings
     ? SlidersHorizontal
@@ -49,7 +52,7 @@ export function WorkspaceHeader() {
         {isRecording && (
           <span className="inline-flex items-center gap-1.5 rounded-full border border-danger/30 bg-danger-soft px-2.5 py-0.5 text-2xs font-medium text-danger-ink">
             <span className="h-1.5 w-1.5 rounded-full bg-danger animate-live" />
-            Live Capture
+            {t('liveCapture')}
           </span>
         )}
 
@@ -59,13 +62,35 @@ export function WorkspaceHeader() {
               ? 'Running speech recognition locally on this device'
               : `Speech recognition provider: ${transcriptModelConfig.provider}`
           }
-          className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-2.5 py-0.5 text-2xs text-ink-muted"
+          className="hidden items-center gap-1.5 rounded-full border border-line bg-panel px-2.5 py-0.5 text-2xs text-ink-muted sm:inline-flex"
         >
           <HardDrive className="h-3 w-3 text-info-ink" aria-hidden />
           <span className="readout max-w-[180px] truncate">
-            {transcriptModelConfig.model || 'No ASR model'}
+            {transcriptModelConfig.model || t('noAsrModel')}
           </span>
         </span>
+
+        <button
+          type="button"
+          onClick={toggleLocale}
+          title={t('languageTooltip')}
+          aria-label={t('languageTooltip')}
+          className="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-panel px-2 text-2xs font-medium text-ink-muted transition-colors duration-fast hover:border-line-strong hover:text-ink"
+        >
+          <Languages className="h-3 w-3 text-brand" aria-hidden />
+          <span className="readout uppercase">{locale}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={openShortcutsDialog}
+          title={t('shortcutsTooltip')}
+          aria-label={t('shortcutsTooltip')}
+          className="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-panel px-2 text-2xs text-ink-muted transition-colors duration-fast hover:border-line-strong hover:text-ink"
+        >
+          <Keyboard className="h-3.5 w-3.5" aria-hidden />
+          <kbd className="readout hidden text-[10px] text-ink-faint md:inline">Ctrl+/</kbd>
+        </button>
       </div>
     </div>
   );

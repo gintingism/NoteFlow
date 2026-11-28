@@ -10,20 +10,22 @@ import { RecordingSettings } from '@/components/RecordingSettings';
 import { PreferenceSettings } from '@/components/PreferenceSettings';
 import { SummaryModelSettings } from '@/components/SummaryModelSettings';
 import { useConfig } from '@core/providers/ConfigContext';
+import { useLocale, TranslationKey } from '@core/providers/LocaleContext';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@ui/tabs';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 // Tabs configuration (constant)
-const TABS = [
-  { value: 'general', label: 'General', icon: Settings2 },
-  { value: 'recording', label: 'Recordings', icon: Mic },
-  { value: 'Transcriptionmodels', label: 'Transcription', icon: DatabaseIcon },
-  { value: 'summaryModels', label: 'Summary', icon: SparkleIcon }
-] as const;
+const TABS: ReadonlyArray<{ value: string; labelKey: TranslationKey; icon: typeof Settings2 }> = [
+  { value: 'general', labelKey: 'tabGeneral', icon: Settings2 },
+  { value: 'recording', labelKey: 'tabRecordings', icon: Mic },
+  { value: 'Transcriptionmodels', labelKey: 'tabTranscription', icon: DatabaseIcon },
+  { value: 'summaryModels', labelKey: 'tabSummary', icon: SparkleIcon }
+];
 
 export default function SettingsPage() {
   const router = useRouter();
   const { transcriptModelConfig, setTranscriptModelConfig } = useConfig();
+  const { locale, setLocale, t } = useLocale();
 
   // Animation state for tabs
   const [activeTab, setActiveTab] = useState('general');
@@ -72,7 +74,9 @@ export default function SettingsPage() {
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
-          <h1 className="font-serif text-2xl font-medium tracking-[-0.02em] text-ink">Settings</h1>
+          <h1 className="font-serif text-2xl font-medium tracking-[-0.02em] text-ink">
+            {t('settings')}
+          </h1>
         </div>
       </header>
 
@@ -91,7 +95,7 @@ export default function SettingsPage() {
                     ref={el => { tabRefs.current[index] = el }}
                   >
                     <Icon className="h-4 w-4" aria-hidden />
-                    {tab.label}
+                    {t(tab.labelKey)}
                   </TabsTrigger>
                 );
               })}
@@ -107,16 +111,46 @@ export default function SettingsPage() {
             </TabsList>
 
             <TabsContent value="general" className="mt-6">
-              {/* Theme lives here rather than in a hidden menu — it is the one
-                  setting a user changes because the room changed. */}
-              <section className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-6">
+              <section className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-6">
                 <div>
-                  <h2 className="text-base font-medium text-ink">Appearance</h2>
+                  <h2 className="text-base font-medium text-ink">{t('appearance')}</h2>
                   <p className="mt-0.5 text-sm text-ink-muted">
-                    System follows your OS setting.
+                    {t('appearanceDesc')}
                   </p>
                 </div>
                 <ThemeToggle />
+              </section>
+              <section className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-6">
+                <div>
+                  <h2 className="text-base font-medium text-ink">{t('appLanguage')}</h2>
+                  <p className="mt-0.5 text-sm text-ink-muted">
+                    {t('appLanguageDesc')}
+                  </p>
+                </div>
+                <div className="inline-flex rounded-md border border-line bg-sunken p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setLocale('id')}
+                    className={`rounded-sm px-3 py-1.5 text-xs font-medium transition-colors duration-fast ${
+                      locale === 'id'
+                        ? 'bg-elevated text-ink shadow-sm'
+                        : 'text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    Bahasa Indonesia
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLocale('en')}
+                    className={`rounded-sm px-3 py-1.5 text-xs font-medium transition-colors duration-fast ${
+                      locale === 'en'
+                        ? 'bg-elevated text-ink shadow-sm'
+                        : 'text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    English
+                  </button>
+                </div>
               </section>
               <PreferenceSettings />
             </TabsContent>

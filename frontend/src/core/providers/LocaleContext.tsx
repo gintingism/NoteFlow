@@ -1,0 +1,209 @@
+'use client';
+
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+
+export type AppLocale = 'en' | 'id';
+
+const STORAGE_KEY = 'noteflow.locale';
+
+const DICTIONARY = {
+  en: {
+    // Workspace header
+    captureStudio: 'Capture Studio',
+    meetingDocument: 'Meeting Document',
+    workspaceSettings: 'Workspace Settings',
+    liveCapture: 'Live Capture',
+    noAsrModel: 'No ASR model',
+    shortcutsTooltip: 'Keyboard shortcuts (Ctrl+/)',
+    languageTooltip: 'Switch language (EN / ID)',
+
+    // Capture Studio empty state
+    readyToCapture: 'Ready to capture',
+    readyToCaptureDesc:
+      'Press Start recording below (or Ctrl+Shift+R) to transcribe microphone and system audio locally in real time.',
+    badgeOnDevice: '100% On-Device',
+    badgeMicSystem: 'Mic + System Audio',
+    badgeLocalDb: 'Local SQLite Storage',
+
+    // Recording controls
+    startRecording: 'Start recording',
+    stop: 'Stop',
+    stopping: 'Stopping…',
+    finalizingNotes: 'Finalizing notes…',
+    pause: 'Pause',
+    resume: 'Resume',
+
+    // Settings page
+    settings: 'Settings',
+    appearance: 'Appearance',
+    appearanceDesc: 'System follows your OS setting.',
+    appLanguage: 'App Language',
+    appLanguageDesc: 'Switch interface language between English and Bahasa Indonesia.',
+    tabGeneral: 'General',
+    tabRecordings: 'Recordings',
+    tabTranscription: 'Transcription',
+    tabSummary: 'Summary',
+
+    // Hardware recommender
+    recommendedForPc: 'Recommended for this PC',
+    bestMatch: 'Best match:',
+    checkUpdates: 'Check updates',
+    useRecommended: 'Use recommended',
+    active: 'Active',
+    multilingualId: 'Multilingual / ID',
+    englishEu: 'English / EU',
+
+    // Live Hugging Face discovery
+    hfDiscoveryTitle: 'Live Hugging Face GGUF Discovery',
+    hfDiscoveryDesc:
+      'Search live GGUF summary models on Hugging Face with automatic RAM-fit filtering.',
+    browseHf: 'Browse Hugging Face',
+    hideHub: 'Hide Hub',
+    search: 'Search',
+    fitsRam: 'Fits RAM',
+    tooLarge: 'Too large',
+
+    // Keyboard shortcuts modal
+    shortcutsHeading: 'Keyboard Shortcuts',
+    shortcutsSubtitle: 'Navigate NoteFlow and control recording without leaving the keyboard.',
+    shortcutRecord: 'Start / stop recording',
+    shortcutSearch: 'Search meetings',
+    shortcutSidebar: 'Toggle sidebar rail',
+    shortcutHome: 'Open Capture Studio',
+    shortcutSettings: 'Open Settings',
+    shortcutLanguage: 'Switch language (EN / ID)',
+    shortcutHelp: 'Show keyboard shortcuts',
+  },
+  id: {
+    // Workspace header
+    captureStudio: 'Studio Rekaman',
+    meetingDocument: 'Catatan Rapat',
+    workspaceSettings: 'Pengaturan',
+    liveCapture: 'Merekam',
+    noAsrModel: 'Belum ada model ASR',
+    shortcutsTooltip: 'Pintasan keyboard (Ctrl+/)',
+    languageTooltip: 'Ganti bahasa (ID / EN)',
+
+    // Capture Studio empty state
+    readyToCapture: 'Siap merekam',
+    readyToCaptureDesc:
+      'Tekan Mulai rekam di bawah (atau Ctrl+Shift+R) untuk transkripsi mikrofon dan audio sistem secara lokal.',
+    badgeOnDevice: '100% Lokal di Perangkat',
+    badgeMicSystem: 'Mikrofon + Audio Sistem',
+    badgeLocalDb: 'Penyimpanan SQLite Lokal',
+
+    // Recording controls
+    startRecording: 'Mulai rekam',
+    stop: 'Berhenti',
+    stopping: 'Menghentikan…',
+    finalizingNotes: 'Menyelesaikan catatan…',
+    pause: 'Jeda',
+    resume: 'Lanjutkan',
+
+    // Settings page
+    settings: 'Pengaturan',
+    appearance: 'Tampilan',
+    appearanceDesc: 'Sistem mengikuti pengaturan tema OS kamu.',
+    appLanguage: 'Bahasa Aplikasi',
+    appLanguageDesc: 'Ubah bahasa antarmuka antara Bahasa Indonesia dan English.',
+    tabGeneral: 'Umum',
+    tabRecordings: 'Rekaman',
+    tabTranscription: 'Transkripsi',
+    tabSummary: 'Ringkasan',
+
+    // Hardware recommender
+    recommendedForPc: 'Rekomendasi untuk PC ini',
+    bestMatch: 'Paling cocok:',
+    checkUpdates: 'Cek pembaruan',
+    useRecommended: 'Pakai rekomendasi',
+    active: 'Aktif',
+    multilingualId: 'Multibahasa / ID',
+    englishEu: 'Inggris / EU',
+
+    // Live Hugging Face discovery
+    hfDiscoveryTitle: 'Pencarian Live GGUF Hugging Face',
+    hfDiscoveryDesc:
+      'Cari model ringkasan GGUF terbaru langsung dari Hugging Face dengan filter otomatis batas RAM.',
+    browseHf: 'Jelajahi Hugging Face',
+    hideHub: 'Tutup Hub',
+    search: 'Cari',
+    fitsRam: 'Muat di RAM',
+    tooLarge: 'Terlalu besar',
+
+    // Keyboard shortcuts modal
+    shortcutsHeading: 'Pintasan Keyboard',
+    shortcutsSubtitle: 'Navigasi NoteFlow dan kontrol rekaman lebih cepat langsung dari keyboard.',
+    shortcutRecord: 'Mulai / hentikan rekaman',
+    shortcutSearch: 'Cari catatan rapat',
+    shortcutSidebar: 'Buka / tutup sidebar',
+    shortcutHome: 'Buka Studio Rekaman',
+    shortcutSettings: 'Buka Pengaturan',
+    shortcutLanguage: 'Ganti bahasa (ID / EN)',
+    shortcutHelp: 'Tampilkan pintasan keyboard',
+  },
+} as const;
+
+export type TranslationKey = keyof typeof DICTIONARY.en;
+
+interface LocaleContextValue {
+  locale: AppLocale;
+  setLocale: (next: AppLocale) => void;
+  toggleLocale: () => void;
+  t: (key: TranslationKey) => string;
+}
+
+const LocaleContext = createContext<LocaleContextValue | undefined>(undefined);
+
+export function LocaleProvider({ children }: { children: React.ReactNode }) {
+  const [locale, setLocaleState] = useState<AppLocale>('en');
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved === 'en' || saved === 'id') {
+        setLocaleState(saved);
+        document.documentElement.lang = saved;
+        return;
+      }
+      if (navigator.language.toLowerCase().startsWith('id')) {
+        setLocaleState('id');
+        document.documentElement.lang = 'id';
+      }
+    } catch {
+      // Ignore storage access errors in restricted webviews.
+    }
+  }, []);
+
+  const setLocale = useCallback((next: AppLocale) => {
+    setLocaleState(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+      document.documentElement.lang = next;
+    } catch {
+      // Ignore storage access errors.
+    }
+  }, []);
+
+  const toggleLocale = useCallback(() => {
+    setLocale(locale === 'en' ? 'id' : 'en');
+  }, [locale, setLocale]);
+
+  const t = useCallback(
+    (key: TranslationKey) => DICTIONARY[locale][key] ?? DICTIONARY.en[key],
+    [locale]
+  );
+
+  return (
+    <LocaleContext.Provider value={{ locale, setLocale, toggleLocale, t }}>
+      {children}
+    </LocaleContext.Provider>
+  );
+}
+
+export function useLocale() {
+  const ctx = useContext(LocaleContext);
+  if (!ctx) {
+    throw new Error('useLocale must be used inside LocaleProvider');
+  }
+  return ctx;
+}

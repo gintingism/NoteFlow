@@ -25,6 +25,8 @@ import { UpdateCheckProvider } from '@/components/UpdateCheckProvider'
 import { RecordingPostProcessingProvider } from '@core/providers/RecordingPostProcessingProvider'
 import { ImportAudioDialog, ImportDropOverlay } from '@features/import-audio'
 import { ImportDialogProvider } from '@core/providers/ImportDialogContext'
+import { LocaleProvider } from '@core/providers/LocaleContext'
+import { KeyboardShortcuts } from '@shell/KeyboardShortcuts'
 import { isAudioExtension, getAudioFormatsDisplayList } from '@core/constants/audioFormats'
 
 
@@ -53,6 +55,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
     >
       <Sidebar />
       <MainContent>{children}</MainContent>
+      <KeyboardShortcuts />
     </div>
   )
 }
@@ -211,7 +214,7 @@ function AppRoot({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <>
+    <LocaleProvider>
       <RecordingStateProvider>
           <TranscriptProvider>
             <ConfigProvider>
@@ -251,7 +254,7 @@ function AppRoot({ children }: { children: React.ReactNode }) {
         </RecordingStateProvider>
 
       <AppToaster />
-    </>
+    </LocaleProvider>
   )
 }
 

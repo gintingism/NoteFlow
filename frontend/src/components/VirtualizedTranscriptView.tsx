@@ -7,6 +7,7 @@ import { ConfidenceIndicator } from "./ConfidenceIndicator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui/tooltip";
 import { RecordingStatusBar } from "./RecordingStatusBar";
 import { useRecordingState } from "@core/providers/RecordingStateContext";
+import { useLocale } from "@core/providers/LocaleContext";
 import { TranscriptSegmentData } from "@core/types";
 import { speakerLabel, SpeakerNames } from "@core/lib/speaker";
 import { Loader2, Mic } from "lucide-react";
@@ -205,6 +206,7 @@ export const VirtualizedTranscriptView: React.FC<VirtualizedTranscriptViewProps>
     // Has the microphone actually delivered a frame yet? Until it has, this
     // pane must not claim to be listening.
     const { captureArmed } = useRecordingState();
+    const { t } = useLocale();
 
     // Create scroll ref first - shared between virtualizer and auto-scroll hook
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -379,20 +381,20 @@ export const VirtualizedTranscriptView: React.FC<VirtualizedTranscriptViewProps>
                                 <Mic className="h-5 w-5" aria-hidden />
                             </span>
                             <h2 className="font-serif text-2xl font-medium tracking-[-0.02em] text-ink">
-                                Ready to capture
+                                {t('readyToCapture')}
                             </h2>
                             <p className="mx-auto mt-2 max-w-[36ch] text-base leading-relaxed text-ink-muted">
-                                Press Start recording below to transcribe microphone and system audio locally in real time.
+                                {t('readyToCaptureDesc')}
                             </p>
                             <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-2xs text-ink-muted">
                                 <span className="rounded-full border border-line bg-panel px-2.5 py-1">
-                                    100% On-Device
+                                    {t('badgeOnDevice')}
                                 </span>
                                 <span className="rounded-full border border-line bg-panel px-2.5 py-1">
-                                    Mic + System Audio
+                                    {t('badgeMicSystem')}
                                 </span>
                                 <span className="rounded-full border border-line bg-panel px-2.5 py-1">
-                                    Local SQLite Storage
+                                    {t('badgeLocalDb')}
                                 </span>
                             </div>
                         </div>

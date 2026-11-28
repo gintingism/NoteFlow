@@ -8,6 +8,7 @@ import { ProcessRequest, SummaryResponse } from '@core/types/summary';
 import { listen } from '@tauri-apps/api/event';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui/tooltip';
 import { useRecordingState } from '@core/providers/RecordingStateContext';
+import { useLocale } from '@core/providers/LocaleContext';
 import { LiveIndicator } from '@/components/LiveIndicator';
 import { AudioLevelMeter } from '@/components/AudioLevelMeter';
 import type { StartPhase } from '@core/hooks/useRecordingStart';
@@ -76,6 +77,7 @@ export const RecordingControls: React.FC<RecordingControlsProps> = ({
 }) => {
   // Use global recording state context for pause state (syncs with tray operations)
   const recordingState = useRecordingState();
+  const { t } = useLocale();
   const isPaused = recordingState.isPaused;
 
   const [isProcessing, setIsProcessing] = useState(false);
@@ -430,7 +432,7 @@ export const RecordingControls: React.FC<RecordingControlsProps> = ({
         {isProcessing && !isParentProcessing ? (
           <div className="flex items-center gap-2 px-4 py-1.5">
             <Loader2 className="h-4 w-4 animate-spin text-brand" aria-hidden />
-            <span className="text-base text-ink-muted">Finalizing notes…</span>
+            <span className="text-base text-ink-muted">{t('finalizingNotes')}</span>
           </div>
         ) : !isRecording ? (
           <button
@@ -457,7 +459,7 @@ export const RecordingControls: React.FC<RecordingControlsProps> = ({
             ) : (
               <>
                 <Mic className="h-4 w-4" aria-hidden />
-                Start recording
+                {t('startRecording')}
               </>
             )}
           </button>
@@ -514,7 +516,7 @@ export const RecordingControls: React.FC<RecordingControlsProps> = ({
                   ) : (
                     <Square className="h-3.5 w-3.5 fill-current" aria-hidden />
                   )}
-                  {isStopping ? 'Stopping…' : 'Stop'}
+                  {isStopping ? t('stopping') : t('stop')}
                 </button>
               </TooltipTrigger>
               <TooltipContent>Stop and transcribe</TooltipContent>
