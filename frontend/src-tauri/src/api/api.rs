@@ -3,15 +3,15 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Runtime};
 
 use crate::{
-    database::{
+    intelligence::summary::CustomOpenAIConfig,
+    state::AppState,
+    storage::database::{
         models::MeetingModel,
         repositories::{
             meeting::MeetingsRepository, setting::SettingsRepository,
             transcript::TranscriptsRepository,
         },
     },
-    state::AppState,
-    summary::CustomOpenAIConfig,
 };
 
 // Hardcoded server URL
