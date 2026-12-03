@@ -86,7 +86,7 @@ export function LanguagePickerPopover({
       aria-label="Pick summary language"
     >
       <div className="flex items-center gap-2 px-3 py-2.5 border-b border-line">
-        <span className="text-ink-faint text-sm">🔍</span>
+        <span className="text-ink-faint text-xs" aria-hidden="true">/</span>
         <input
           ref={inputRef}
           type="text"

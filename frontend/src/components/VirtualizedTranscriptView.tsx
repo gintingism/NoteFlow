@@ -362,41 +362,33 @@ export const VirtualizedTranscriptView: React.FC<VirtualizedTranscriptViewProps>
                             />
                             <p className="text-md font-medium text-ink">
                                 {isPaused
-                                    ? 'Recording paused'
+                                    ? t('recordingPaused')
                                     : captureArmed
-                                      ? 'Listening'
-                                      : 'Waiting for audio'}
+                                      ? t('listening')
+                                      : t('waitingForAudio')}
                             </p>
                             <p className="mt-1 max-w-[34ch] text-base leading-relaxed text-ink-muted">
                                 {isPaused
-                                    ? 'Resume from the transport below to keep capturing.'
+                                    ? t('recordingPausedDesc')
                                     : captureArmed
-                                      ? 'Speech appears here a few seconds after it is spoken.'
-                                      : 'The microphone is open but has not sent any audio yet. Bluetooth headsets can take a second or two.'}
+                                      ? t('listeningDesc')
+                                      : t('waitingForAudioDesc')}
                             </p>
                         </>
                     ) : (
-                        <div className="mx-auto w-full max-w-md rounded-xl border border-line bg-elevated px-7 py-8 text-center shadow-pop">
-                            <span className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-soft text-brand-soft-ink">
-                                <Mic className="h-5 w-5" aria-hidden />
+                        <div className="mx-auto max-w-sm text-center">
+                            <span className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-panel text-brand">
+                                <Mic className="h-4.5 w-4.5" aria-hidden />
                             </span>
                             <h2 className="font-serif text-2xl font-medium tracking-[-0.02em] text-ink">
                                 {t('readyToCapture')}
                             </h2>
-                            <p className="mx-auto mt-2 max-w-[36ch] text-base leading-relaxed text-ink-muted">
-                                {t('readyToCaptureDesc')}
+                            <p className="mx-auto mt-2 max-w-[36ch] text-sm leading-relaxed text-ink-muted">
+                                {t('readyToCaptureDesc')}{' '}
+                                <kbd className="readout rounded-sm border border-line-strong bg-sunken px-1.5 py-0.5 text-2xs text-ink">
+                                    Ctrl+Shift+R
+                                </kbd>
                             </p>
-                            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-2xs text-ink-muted">
-                                <span className="rounded-full border border-line bg-panel px-2.5 py-1">
-                                    {t('badgeOnDevice')}
-                                </span>
-                                <span className="rounded-full border border-line bg-panel px-2.5 py-1">
-                                    {t('badgeMicSystem')}
-                                </span>
-                                <span className="rounded-full border border-line bg-panel px-2.5 py-1">
-                                    {t('badgeLocalDb')}
-                                </span>
-                            </div>
                         </div>
                     )}
                 </div>

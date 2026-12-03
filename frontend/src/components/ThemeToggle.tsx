@@ -3,29 +3,32 @@
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui/tooltip';
 import { useTheme, type Theme } from '@core/lib/theme';
+import { useLocale, type TranslationKey } from '@core/providers/LocaleContext';
 import { cn } from '@core/lib/utils';
 
-const OPTIONS: { value: Theme; label: string; Icon: typeof Sun }[] = [
-  { value: 'light', label: 'Light', Icon: Sun },
-  { value: 'dark', label: 'Dark', Icon: Moon },
-  { value: 'system', label: 'System', Icon: Monitor },
+const OPTIONS: { value: Theme; labelKey: TranslationKey; Icon: typeof Sun }[] = [
+  { value: 'light', labelKey: 'themeLight', Icon: Sun },
+  { value: 'dark', labelKey: 'themeDark', Icon: Moon },
+  { value: 'system', labelKey: 'themeSystem', Icon: Monitor },
 ];
 
 /** Segmented control. Used in Settings, where there is room to name the options. */
 export function ThemeToggle({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
+  const { t } = useLocale();
 
   return (
     <div
       role="radiogroup"
-      aria-label="Color theme"
+      aria-label={t('appearance')}
       className={cn(
         'inline-flex items-center gap-0.5 rounded-md border border-line bg-sunken p-0.5',
         className
       )}
     >
-      {OPTIONS.map(({ value, label, Icon }) => {
+      {OPTIONS.map(({ value, labelKey, Icon }) => {
         const active = theme === value;
+        const label = t(labelKey);
         return (
           <button
             key={value}
@@ -49,11 +52,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   );
 }
 
-/**
- * Icon button that cycles light → dark → system. Used in the rail, where a
- * segmented control does not fit. Announces the *current* theme, not the next
- * one, so screen-reader users can read state without activating it.
- */
+/** Icon button that cycles light -> dark -> system in the navigation rail. */
 export function ThemeToggleButton({
   showLabel = false,
   className,
@@ -62,14 +61,17 @@ export function ThemeToggleButton({
   className?: string;
 }) {
   const { theme, setTheme } = useTheme();
+  const { t } = useLocale();
   const current = OPTIONS.find((o) => o.value === theme) ?? OPTIONS[2];
   const next = OPTIONS[(OPTIONS.indexOf(current) + 1) % OPTIONS.length];
   const { Icon } = current;
+  const currentLabel = t(current.labelKey);
+  const nextLabel = t(next.labelKey);
 
   const button = (
     <button
       onClick={() => setTheme(next.value)}
-      aria-label={`Theme: ${current.label}. Switch to ${next.label}.`}
+      aria-label={`${t('themePrefix')}: ${currentLabel} -> ${nextLabel}`}
       className={cn(
         'flex items-center rounded-md text-ink-muted transition-colors duration-fast',
         'hover:bg-ink/5 hover:text-ink active:bg-ink/10',
@@ -78,7 +80,7 @@ export function ThemeToggleButton({
       )}
     >
       <Icon className="h-4 w-4 shrink-0" aria-hidden />
-      {showLabel && <span>{current.label}</span>}
+      {showLabel && <span>{currentLabel}</span>}
     </button>
   );
 
@@ -87,7 +89,9 @@ export function ThemeToggleButton({
   return (
     <Tooltip>
       <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent side="right">Theme: {current.label}</TooltipContent>
+      <TooltipContent side="right">
+        {t('themePrefix')}: {currentLabel}
+      </TooltipContent>
     </Tooltip>
   );
 }

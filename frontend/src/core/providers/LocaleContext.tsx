@@ -17,13 +17,46 @@ const DICTIONARY = {
     shortcutsTooltip: 'Keyboard shortcuts (Ctrl+/)',
     languageTooltip: 'Switch language (EN / ID)',
 
-    // Capture Studio empty state
-    readyToCapture: 'Ready to capture',
+    // Navigation rail / sidebar
+    navHome: 'Home',
+    navMeetings: 'Meetings',
+    navSettings: 'Settings',
+    navImportAudio: 'Import audio',
+    navSearchPlaceholder: 'Search transcripts',
+    navSearchMeetings: 'Search meetings',
+    navNotRecording: 'Not recording',
+    navOpenSession: 'Open',
+    navExpandSidebar: 'Expand sidebar',
+    navCollapseSidebar: 'Collapse sidebar',
+    navNoMeetings: 'No meetings yet. Start a recording and it will appear here.',
+    navNoMatches: 'Nothing matches',
+    navRenameMeeting: 'Rename meeting',
+    navTitleLabel: 'Title',
+    navCancel: 'Cancel',
+    navSave: 'Save',
+    navDeleteConfirm:
+      'Delete this meeting? The recording, transcript, and summary are removed from this machine. This cannot be undone.',
+
+    // Theme toggle
+    themeLight: 'Light',
+    themeDark: 'Dark',
+    themeSystem: 'System',
+    themePrefix: 'Theme',
+
+    // Capture Studio empty & live states
+    readyToCapture: 'Ready to record',
     readyToCaptureDesc:
-      'Press Start recording below (or Ctrl+Shift+R) to transcribe microphone and system audio locally in real time.',
-    badgeOnDevice: '100% On-Device',
-    badgeMicSystem: 'Mic + System Audio',
-    badgeLocalDb: 'Local SQLite Storage',
+      'Audio is transcribed locally on your machine. Start below or press',
+    recordingPaused: 'Recording paused',
+    recordingPausedDesc: 'Resume from the bar below to keep capturing.',
+    listening: 'Listening',
+    listeningDesc: 'Speech appears here a few seconds after it is spoken.',
+    waitingForAudio: 'Waiting for audio',
+    waitingForAudioDesc:
+      'The microphone is open but has not sent audio yet. Bluetooth headsets can take a couple of seconds.',
+    loadingMore: 'Loading more…',
+    languageBtn: 'Language',
+    copyTranscript: 'Copy transcript',
 
     // Recording controls
     startRecording: 'Start recording',
@@ -43,6 +76,15 @@ const DICTIONARY = {
     tabRecordings: 'Recordings',
     tabTranscription: 'Transcription',
     tabSummary: 'Summary',
+
+    // Transcript & Summary Settings
+    transcriptModelLabel: 'Transcription Engine',
+    providerLocal: 'On-device (Real-time)',
+    providerBuiltinAi: 'Built-in Gemma 4 (Audio + Summary)',
+    autoSummaryTitle: 'Auto Summary',
+    autoSummaryDesc: 'Generate a summary automatically when a recording stops.',
+    summaryModelConfigTitle: 'Summary Model',
+    summaryModelConfigDesc: 'Choose the local or cloud model used to write meeting summaries.',
 
     // Hardware recommender
     recommendedForPc: 'Recommended for this PC',
@@ -64,6 +106,25 @@ const DICTIONARY = {
     search: 'Search',
     fitsRam: 'Fits RAM',
     tooLarge: 'Too large',
+
+    // About dialog
+    aboutTagline: 'Meeting notes and summaries that stay on your machine.',
+    aboutFactAudioTerm: 'Audio',
+    aboutFactAudioDetail: 'Captured and mixed locally without volume loss',
+    aboutFactSttTerm: 'Transcription',
+    aboutFactSttDetail: 'transcribe.cpp with Eco, Balanced, and Workstation tiers',
+    aboutFactHubTerm: 'Model Hub',
+    aboutFactHubDetail: 'Browse Hugging Face and download GGUF models directly',
+    aboutFactSummaryTerm: 'Summaries',
+    aboutFactSummaryDetail: 'Local Gemma 4, Qwen 3.5, and LFM2.5 models, plus optional cloud providers',
+    aboutFactStorageTerm: 'Storage',
+    aboutFactStorageDetail: 'Local SQLite database and audio files you control',
+    aboutCheckUpdates: 'Check for updates',
+    aboutChecking: 'Checking…',
+    aboutLatest: 'You are on the latest version',
+    aboutUpdateError: 'Could not check for updates',
+    aboutMaintainedBy: 'is developed and maintained by',
+    aboutUnderLicense: 'under the GNU General Public License v3.0.',
 
     // Keyboard shortcuts modal
     shortcutsHeading: 'Keyboard Shortcuts',
@@ -88,13 +149,46 @@ const DICTIONARY = {
     shortcutsTooltip: 'Pintasan keyboard (Ctrl+/)',
     languageTooltip: 'Ganti bahasa (ID / EN)',
 
-    // Capture Studio empty state
+    // Navigation rail / sidebar
+    navHome: 'Beranda',
+    navMeetings: 'Daftar Rapat',
+    navSettings: 'Pengaturan',
+    navImportAudio: 'Impor audio',
+    navSearchPlaceholder: 'Cari transkrip',
+    navSearchMeetings: 'Cari catatan rapat',
+    navNotRecording: 'Tidak merekam',
+    navOpenSession: 'Buka',
+    navExpandSidebar: 'Buka sidebar',
+    navCollapseSidebar: 'Tutup sidebar',
+    navNoMeetings: 'Belum ada rapat. Mulai rekam dan hasilnya akan muncul di sini.',
+    navNoMatches: 'Tidak ada yang cocok dengan',
+    navRenameMeeting: 'Ubah nama rapat',
+    navTitleLabel: 'Judul',
+    navCancel: 'Batal',
+    navSave: 'Simpan',
+    navDeleteConfirm:
+      'Hapus rapat ini? Rekaman, transkrip, dan ringkasan akan dihapus permanen dari perangkat ini.',
+
+    // Theme toggle
+    themeLight: 'Terang',
+    themeDark: 'Gelap',
+    themeSystem: 'Sistem',
+    themePrefix: 'Tema',
+
+    // Capture Studio empty & live states
     readyToCapture: 'Siap merekam',
     readyToCaptureDesc:
-      'Tekan Mulai rekam di bawah (atau Ctrl+Shift+R) untuk transkripsi mikrofon dan audio sistem secara lokal.',
-    badgeOnDevice: '100% Lokal di Perangkat',
-    badgeMicSystem: 'Mikrofon + Audio Sistem',
-    badgeLocalDb: 'Penyimpanan SQLite Lokal',
+      'Audio ditranskripsi secara lokal di perangkatmu. Mulai di bawah atau tekan',
+    recordingPaused: 'Rekaman dijeda',
+    recordingPausedDesc: 'Lanjutkan dari panel bawah untuk kembali merekam.',
+    listening: 'Mendengarkan',
+    listeningDesc: 'Teks ucapan akan muncul di sini beberapa detik setelah diucapkan.',
+    waitingForAudio: 'Menunggu audio',
+    waitingForAudioDesc:
+      'Mikrofon aktif tetapi belum mengirim suara. Headset Bluetooth kadang butuh beberapa detik.',
+    loadingMore: 'Memuat lainnya…',
+    languageBtn: 'Bahasa',
+    copyTranscript: 'Salin transkrip',
 
     // Recording controls
     startRecording: 'Mulai rekam',
@@ -114,6 +208,15 @@ const DICTIONARY = {
     tabRecordings: 'Rekaman',
     tabTranscription: 'Transkripsi',
     tabSummary: 'Ringkasan',
+
+    // Transcript & Summary Settings
+    transcriptModelLabel: 'Mesin Transkripsi',
+    providerLocal: 'Lokal di Perangkat (Real-time)',
+    providerBuiltinAi: 'Gemma 4 Bawaan (Audio + Ringkasan)',
+    autoSummaryTitle: 'Ringkasan Otomatis',
+    autoSummaryDesc: 'Buat ringkasan secara otomatis setiap kali rekaman selesai.',
+    summaryModelConfigTitle: 'Model Ringkasan',
+    summaryModelConfigDesc: 'Pilih model lokal atau cloud untuk menyusun ringkasan rapat.',
 
     // Hardware recommender
     recommendedForPc: 'Rekomendasi untuk PC ini',
@@ -135,6 +238,25 @@ const DICTIONARY = {
     search: 'Cari',
     fitsRam: 'Muat di RAM',
     tooLarge: 'Terlalu besar',
+
+    // About dialog
+    aboutTagline: 'Catatan rapat dan ringkasan yang sepenuhnya tersimpan di perangkatmu.',
+    aboutFactAudioTerm: 'Audio',
+    aboutFactAudioDetail: 'Direkam dan dicampur secara lokal tanpa menurunkan volume sistem',
+    aboutFactSttTerm: 'Transkripsi',
+    aboutFactSttDetail: 'transcribe.cpp dengan pilihan tier Eco, Balanced, dan Workstation',
+    aboutFactHubTerm: 'Model Hub',
+    aboutFactHubDetail: 'Cari dan unduh model GGUF langsung dari Hugging Face',
+    aboutFactSummaryTerm: 'Ringkasan',
+    aboutFactSummaryDetail: 'Model lokal Gemma 4, Qwen 3.5, dan LFM2.5, serta opsi provider cloud',
+    aboutFactStorageTerm: 'Penyimpanan',
+    aboutFactStorageDetail: 'Database SQLite lokal dan file audio sepenuhnya dalam kendalimu',
+    aboutCheckUpdates: 'Cek pembaruan',
+    aboutChecking: 'Memeriksa…',
+    aboutLatest: 'Kamu sudah memakai versi terbaru',
+    aboutUpdateError: 'Gagal memeriksa pembaruan',
+    aboutMaintainedBy: 'dikembangkan dan dikelola oleh',
+    aboutUnderLicense: 'di bawah lisensi GNU General Public License v3.0.',
 
     // Keyboard shortcuts modal
     shortcutsHeading: 'Pintasan Keyboard',

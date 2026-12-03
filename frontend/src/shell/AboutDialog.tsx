@@ -3,26 +3,27 @@ import { invoke } from '@tauri-apps/api/core';
 import { useAppVersion } from '@core/hooks/useAppVersion';
 import { UpdateDialog } from '@/components/UpdateDialog';
 import { updateService, UpdateInfo } from '@core/services/updateService';
+import { useLocale } from '@core/providers/LocaleContext';
 import { Button } from '@ui/button';
 import { Mark, Wordmark } from './BrandMark';
 import { ConsoleToggle } from '@/components/ConsoleToggle';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 
-/** What the product actually guarantees, as facts rather than pitch. */
-const FACTS = [
-  ['Audio', 'Captured and mixed on this machine without volume loss'],
-  ['Transcription', 'transcribe.cpp with Eco, Balanced, and Quality presets'],
-  ['Model Hub', 'Search Hugging Face models and download GGUFs directly'],
-  ['Summaries', 'Local Gemma and Qwen models, with optional cloud providers'],
-  ['Storage', 'Local SQLite database and audio files that you control'],
-] as const;
-
 export function About() {
   const currentVersion = useAppVersion();
+  const { t } = useLocale();
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   const [showUpdateDialog, setShowUpdateDialog] = useState(false);
+
+  const facts = [
+    [t('aboutFactAudioTerm'), t('aboutFactAudioDetail')],
+    [t('aboutFactSttTerm'), t('aboutFactSttDetail')],
+    [t('aboutFactHubTerm'), t('aboutFactHubDetail')],
+    [t('aboutFactSummaryTerm'), t('aboutFactSummaryDetail')],
+    [t('aboutFactStorageTerm'), t('aboutFactStorageDetail')],
+  ] as const;
 
   const handleCheckForUpdates = async () => {
     setIsChecking(true);
@@ -30,10 +31,10 @@ export function About() {
       const info = await updateService.checkForUpdates(true);
       setUpdateInfo(info);
       if (info.available) setShowUpdateDialog(true);
-      else toast.success('You are on the latest version');
+      else toast.success(t('aboutLatest'));
     } catch (error: any) {
       console.error('Failed to check for updates:', error);
-      toast.error('Could not check for updates', {
+      toast.error(t('aboutUpdateError'), {
         description: error?.message || 'Unknown error',
       });
     } finally {
@@ -52,14 +53,13 @@ export function About() {
       </div>
 
       <p className="mt-3 max-w-[52ch] text-md leading-relaxed text-ink-muted">
-        Meeting notes and summaries that never leave your machine.
+        {t('aboutTagline')}
       </p>
 
-      {/* A privacy claim is only worth something if it is specific. */}
       <dl className="mt-5 divide-y divide-line border-y border-line">
-        {FACTS.map(([term, detail]) => (
+        {facts.map(([term, detail]) => (
           <div key={term} className="flex gap-4 py-2">
-            <dt className="w-24 shrink-0 text-sm font-medium text-ink">{term}</dt>
+            <dt className="w-28 shrink-0 text-sm font-medium text-ink">{term}</dt>
             <dd className="text-sm leading-relaxed text-ink-muted">{detail}</dd>
           </div>
         ))}
@@ -77,23 +77,20 @@ export function About() {
           ) : (
             <RefreshCw aria-hidden />
           )}
-          {isChecking ? 'Checking…' : 'Check for updates'}
+          {isChecking ? t('aboutChecking') : t('aboutCheckUpdates')}
         </Button>
         {updateInfo?.available && (
-          <span className="text-sm text-brand">v{updateInfo.version} available</span>
+          <span className="text-sm text-brand">v{updateInfo.version}</span>
         )}
       </div>
 
-      {/* Diagnostics live here because this is the tab someone opens to file a
-          bug -- version above, the log file to attach right below it. */}
       <div className="mt-6 border-t border-ink-faint/15 pt-5">
         <ConsoleToggle />
       </div>
 
-      {/* Project attribution */}
       <div className="mt-5 space-y-2 border-t border-ink-faint/15 pt-4 text-xs leading-relaxed text-ink-faint">
         <p>
-          <span className="font-medium text-ink">NoteFlow</span> is developed and maintained by{' '}
+          <span className="font-medium text-ink">NoteFlow</span> {t('aboutMaintainedBy')}{' '}
           <button
             onClick={() =>
               invoke('open_external_url', {
@@ -103,8 +100,8 @@ export function About() {
             className="font-semibold text-ink underline underline-offset-2 transition-colors duration-fast hover:text-brand"
           >
             Bonifasius Toto Neguisa Ginting (@gintingism)
-          </button>
-          {' '}under the GNU General Public License v3.0.
+          </button>{' '}
+          {t('aboutUnderLicense')}
         </p>
       </div>
 

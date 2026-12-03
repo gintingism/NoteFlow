@@ -8,6 +8,7 @@ import { useRecordingState } from '@core/providers/RecordingStateContext';
 import { usePermissionCheck } from '@core/hooks/usePermissionCheck';
 import { ModalType } from '@core/hooks/useModalState';
 import { useIsLinux } from '@core/hooks/usePlatform';
+import { useLocale } from '@core/providers/LocaleContext';
 import { useMemo } from 'react';
 
 /**
@@ -32,6 +33,7 @@ export function TranscriptPanel({
   const { checkPermissions, isChecking, hasSystemAudio, hasMicrophone } =
     usePermissionCheck();
   const isLinux = useIsLinux();
+  const { t } = useLocale();
 
   const segments = useMemo(
     () =>
@@ -61,13 +63,13 @@ export function TranscriptPanel({
               onClick={() => showModal('languageSettings')}
             >
               <GlobeIcon aria-hidden />
-              <span className="hidden md:inline">Language</span>
+              <span className="hidden md:inline">{t('languageBtn')}</span>
             </Button>
           )}
           {transcripts?.length > 0 && (
             <Button variant="ghost" size="sm" onClick={copyTranscript}>
               <Copy aria-hidden />
-              <span className="hidden md:inline">Copy transcript</span>
+              <span className="hidden md:inline">{t('copyTranscript')}</span>
             </Button>
           )}
         </div>

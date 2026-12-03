@@ -9,6 +9,7 @@ import TranscriptionModelManager from './TranscriptionModelManager';
 import { SpeakerLabelSettings } from './SpeakerLabelSettings';
 import { HardwareRecommendationBanner } from './HardwareRecommendationBanner';
 import { configService } from '@core/services/configService';
+import { useLocale } from '@core/providers/LocaleContext';
 
 
 export interface TranscriptModelProps {
@@ -35,6 +36,7 @@ export function TranscriptSettings({ transcriptModelConfig, setTranscriptModelCo
     const [isApiKeyLocked, setIsApiKeyLocked] = useState<boolean>(true);
     const [isLockButtonVibrating, setIsLockButtonVibrating] = useState<boolean>(false);
     const [uiProvider, setUiProvider] = useState<TranscriptModelProps['provider']>(transcriptModelConfig.provider);
+    const { t } = useLocale();
 
     // Sync uiProvider when backend config changes (e.g., after model selection or initial load)
     useEffect(() => {
@@ -153,7 +155,7 @@ export function TranscriptSettings({ transcriptModelConfig, setTranscriptModelCo
                 <div className="space-y-4 pb-6">
                     <div>
                         <Label className="block text-sm font-medium text-ink mb-1">
-                            Transcript Model
+                            {t('transcriptModelLabel')}
                         </Label>
                         <div className="flex space-x-2 mx-1">
                             <Select
@@ -170,12 +172,8 @@ export function TranscriptSettings({ transcriptModelConfig, setTranscriptModelCo
                                     <SelectValue placeholder="Select provider" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="local">🏠 On-device (Recommended - Real-time)</SelectItem>
-                                    <SelectItem value="builtin-ai">✨ Built-in AI — Gemma 4 (audio LLM)</SelectItem>
-                                    {/* <SelectItem value="deepgram">☁️ Deepgram (Backup)</SelectItem>
-                                    <SelectItem value="elevenLabs">☁️ ElevenLabs</SelectItem>
-                                    <SelectItem value="groq">☁️ Groq</SelectItem>
-                                    <SelectItem value="openai">☁️ OpenAI</SelectItem> */}
+                                    <SelectItem value="local">{t('providerLocal')}</SelectItem>
+                                    <SelectItem value="builtin-ai">{t('providerBuiltinAi')}</SelectItem>
                                 </SelectContent>
                             </Select>
 

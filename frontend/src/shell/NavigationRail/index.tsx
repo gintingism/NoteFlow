@@ -23,6 +23,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@ui/tooltip';
 import { toast } from 'sonner';
 import { useRecordingState } from '@core/providers/RecordingStateContext';
 import { useImportDialog } from '@core/providers/ImportDialogContext';
+import { useLocale } from '@core/providers/LocaleContext';
 import { cn } from '@core/lib/utils';
 import { useAppVersion } from '@core/hooks/useAppVersion';
 
@@ -133,6 +134,7 @@ const Sidebar: React.FC = () => {
 
   const { isRecording } = useRecordingState();
   const { openImportDialog } = useImportDialog();
+  const { t } = useLocale();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [deleteModalState, setDeleteModalState] = useState<{
@@ -287,7 +289,7 @@ const Sidebar: React.FC = () => {
             iconOnly
             quiet
             icon={isCollapsed ? PanelLeftOpen : PanelLeftClose}
-            label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            label={isCollapsed ? t('navExpandSidebar') : t('navCollapseSidebar')}
             onClick={toggleCollapse}
           />
           {isCollapsed && <div className="my-1 h-px w-6 bg-line" />}
@@ -324,7 +326,7 @@ const Sidebar: React.FC = () => {
                 className="flex h-9 w-full items-center justify-between rounded-md border border-danger/30 bg-danger-soft px-gutter transition-colors duration-fast hover:border-danger/50"
               >
                 <LiveIndicator />
-                <span className="text-2xs text-ink-muted">Open</span>
+                <span className="text-2xs text-ink-muted">{t('navOpenSession')}</span>
               </button>
             )
           ) : isHome ? (
@@ -335,7 +337,7 @@ const Sidebar: React.FC = () => {
                 <TooltipTrigger asChild>
                   <span
                     role="status"
-                    aria-label="Not recording"
+                    aria-label={t('navNotRecording')}
                     className="flex h-8 w-8 items-center justify-center text-ink-faint"
                   >
                     <span
@@ -344,7 +346,7 @@ const Sidebar: React.FC = () => {
                     />
                   </span>
                 </TooltipTrigger>
-                <TooltipContent side="right">Not recording</TooltipContent>
+                <TooltipContent side="right">{t('navNotRecording')}</TooltipContent>
               </Tooltip>
             ) : (
               <div
@@ -355,7 +357,7 @@ const Sidebar: React.FC = () => {
                   aria-hidden
                   className="h-2 w-2 shrink-0 rounded-full border border-current"
                 />
-                <span className="text-xs">Not recording</span>
+                <span className="text-xs">{t('navNotRecording')}</span>
               </div>
             )
           ) : isCollapsed ? (
@@ -363,7 +365,7 @@ const Sidebar: React.FC = () => {
               iconOnly
               tone="danger"
               icon={Mic}
-              label="Start recording"
+              label={t('startRecording')}
               onClick={handleRecordingToggle}
             />
           ) : (
@@ -373,7 +375,7 @@ const Sidebar: React.FC = () => {
               className="h-9 w-full gap-2"
             >
               <Mic className="h-4 w-4" aria-hidden />
-              Start recording
+              {t('startRecording')}
             </Button>
           )}
 
@@ -381,7 +383,7 @@ const Sidebar: React.FC = () => {
             <RailRow
               iconOnly
               icon={Upload}
-              label="Import audio"
+              label={t('navImportAudio')}
               onClick={() => openImportDialog()}
             />
           ) : (
@@ -391,7 +393,7 @@ const Sidebar: React.FC = () => {
               className="mt-1.5 h-8 w-full gap-2 text-sm"
             >
               <Upload className="h-3.5 w-3.5" aria-hidden />
-              Import audio
+              {t('navImportAudio')}
             </Button>
           )}
         </div>
@@ -408,7 +410,7 @@ const Sidebar: React.FC = () => {
             <RailRow
               iconOnly
               icon={Search}
-              label="Search meetings"
+              label={t('navSearchMeetings')}
               onClick={() => {
                 setWantSearchFocus(true);
                 toggleCollapse();
@@ -425,8 +427,8 @@ const Sidebar: React.FC = () => {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
-                placeholder="Search transcripts"
-                aria-label="Search meeting transcripts"
+                placeholder={t('navSearchPlaceholder')}
+                aria-label={t('navSearchPlaceholder')}
                 className={cn(
                   'h-8 w-full rounded-md border border-line bg-sunken pl-8 pr-7 text-xs text-ink',
                   'placeholder:text-ink-muted',
@@ -466,7 +468,7 @@ const Sidebar: React.FC = () => {
           >
             <RailRow
               icon={Home}
-              label="Home"
+              label={t('navHome')}
               active={isHome}
               iconOnly={isCollapsed}
               onClick={openSession}
@@ -478,7 +480,7 @@ const Sidebar: React.FC = () => {
               {/* Sticky, so it still says what the list is at row 40. */}
               <div className="sticky top-0 z-sticky flex items-baseline justify-between bg-panel px-gutter pb-1.5 pt-2">
                 <h2 className="text-2xs font-semibold uppercase tracking-wider text-ink-faint">
-                  Meetings
+                  {t('navMeetings')}
                 </h2>
                 {meetingItems.length > 0 && (
                   <span className="readout text-2xs text-ink-faint">
@@ -490,8 +492,8 @@ const Sidebar: React.FC = () => {
               {meetingItems.length === 0 ? (
                 <p className="px-gutter py-3 text-xs leading-relaxed text-ink-muted">
                   {searchQuery
-                    ? `Nothing matches “${searchQuery}”.`
-                    : 'No meetings yet. Start a recording and it will appear here.'}
+                    ? `${t('navNoMatches')} “${searchQuery}”.`
+                    : t('navNoMeetings')}
                 </p>
               ) : (
                 <ul className="space-y-px">
@@ -604,7 +606,7 @@ const Sidebar: React.FC = () => {
         >
           <RailRow
             icon={Settings}
-            label="Settings"
+            label={t('navSettings')}
             active={isSettings}
             iconOnly={isCollapsed}
             onClick={openSettings}
@@ -630,7 +632,7 @@ const Sidebar: React.FC = () => {
 
       <ConfirmationModal
         isOpen={deleteModalState.isOpen}
-        text="Delete this meeting? The recording, transcript, and summary are removed from this machine. This cannot be undone."
+        text={t('navDeleteConfirm')}
         onConfirm={() => {
           if (deleteModalState.itemId) handleDelete(deleteModalState.itemId);
           setDeleteModalState({ isOpen: false, itemId: null });
@@ -648,13 +650,13 @@ const Sidebar: React.FC = () => {
         }}
       >
         <DialogContent className="sm:max-w-[420px]">
-          <DialogTitle className="text-xl">Rename meeting</DialogTitle>
+          <DialogTitle className="font-serif text-xl font-medium">{t('navRenameMeeting')}</DialogTitle>
           <div className="pt-1">
             <label
               htmlFor="meeting-title"
               className="mb-1.5 block text-sm font-medium text-ink"
             >
-              Title
+              {t('navTitleLabel')}
             </label>
             <input
               id="meeting-title"
@@ -677,9 +679,9 @@ const Sidebar: React.FC = () => {
                 setEditingTitle('');
               }}
             >
-              Cancel
+              {t('navCancel')}
             </Button>
-            <Button onClick={handleEditConfirm}>Save</Button>
+            <Button onClick={handleEditConfirm}>{t('navSave')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

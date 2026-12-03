@@ -10,6 +10,7 @@ import { HardwareRecommendationBanner } from '@/components/HardwareRecommendatio
 import { HfSummaryDiscovery } from '@/components/HfSummaryDiscovery';
 import { Switch } from '@ui/switch';
 import { useConfig } from '@core/providers/ConfigContext';
+import { useLocale } from '@core/providers/LocaleContext';
 
 interface SummaryModelSettingsProps {
   refetchTrigger?: number; // Change this to trigger refetch
@@ -25,6 +26,7 @@ export function SummaryModelSettings({ refetchTrigger }: SummaryModelSettingsPro
   });
 
   const { isAutoSummary, toggleIsAutoSummary } = useConfig();
+  const { t } = useLocale();
 
   // Reusable fetch function
   const fetchModelConfig = useCallback(async () => {
@@ -143,8 +145,8 @@ export function SummaryModelSettings({ refetchTrigger }: SummaryModelSettingsPro
       <div className="bg-elevated rounded-lg border border-line p-6 shadow-sm">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-semibold text-ink mb-2">Auto Summary</h3>
-            <p className="text-sm text-ink-muted">Auto Generating summary after meeting completion(Stopping)</p>
+            <h3 className="font-serif text-lg font-medium text-ink mb-1">{t('autoSummaryTitle')}</h3>
+            <p className="text-sm text-ink-muted">{t('autoSummaryDesc')}</p>
           </div>
           <Switch checked={isAutoSummary} onCheckedChange={toggleIsAutoSummary} />
         </div>
@@ -153,9 +155,9 @@ export function SummaryModelSettings({ refetchTrigger }: SummaryModelSettingsPro
       <SummaryLanguageSettings />
 
       <div className="bg-elevated rounded-lg border border-line p-6 shadow-sm">
-        <h3 className="text-lg font-semibold mb-4">Summary Model Configuration</h3>
+        <h3 className="font-serif text-lg font-medium text-ink mb-1">{t('summaryModelConfigTitle')}</h3>
         <p className="text-sm text-ink-muted mb-6">
-          Configure the AI model used for generating meeting summaries.
+          {t('summaryModelConfigDesc')}
         </p>
 
         <ModelSettingsModal

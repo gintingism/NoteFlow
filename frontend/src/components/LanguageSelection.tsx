@@ -247,7 +247,7 @@ export function LanguageSelection({
           </p>
           {selectedLanguage === 'auto' && (
             <div className="p-2 bg-warn-soft border border-warn/40 rounded text-warn-ink">
-              <p className="font-medium">⚠️ Auto Detect may produce incorrect results</p>
+              <p className="font-medium">Auto Detect may produce incorrect results</p>
               <p className="mt-1">For best accuracy, select your specific language (e.g., English, Spanish, etc.)</p>
             </div>
           )}

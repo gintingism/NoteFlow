@@ -373,7 +373,7 @@ export function HuggingFaceModelHub({ onModelDownloaded }: Props) {
                           </div>
                           <div className="flex items-center gap-3 mt-1.5 text-2xs text-ink-muted font-mono">
                             <span>⬇️ {model.downloads.toLocaleString()} unduhan</span>
-                            <span>❤️ {model.likes} suka</span>
+                            <span>{model.likes} likes</span>
                             {model.author && <span>Oleh: {model.author}</span>}
                           </div>
                         </div>
