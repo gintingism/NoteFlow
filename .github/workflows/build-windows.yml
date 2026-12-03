@@ -671,15 +671,21 @@ jobs:
           cd frontend
           pnpm install
 
+      - name: Setup MSVC environment for Ninja (Vulkan)
+        if: ${{ steps.accel-profile.outputs.is_vulkan == 'true' }}
+        uses: ilammy/msvc-dev-cmd@v1
+
       - name: Build llama-helper sidecar
         shell: pwsh
         run: |
           if ("${{ steps.accel-profile.outputs.is_vulkan }}" -eq "true") {
             Write-Host "Building llama-helper sidecar with Vulkan GPU acceleration (NVIDIA RTX / AMD RX / Intel Arc)..."
-            # -j 1 sets Cargo NUM_JOBS=1 so cmake-rs passes /m:1 to MSBuild, preventing the
-            # vulkan-shaders-gen configure vs install race condition under MSBuild /m.
-            $env:CMAKE_BUILD_PARALLEL_LEVEL = "1"
-            cargo build -j 1 --release -p llama-helper --features vulkan
+            # Use Ninja generator to bypass Visual Studio MSBuild's vulkan-shaders-gen ExternalProject race (MSB8066).
+            if (-not (Get-Command ninja -ErrorAction SilentlyContinue)) {
+              choco install ninja -y --no-progress
+            }
+            $env:CMAKE_GENERATOR = "Ninja"
+            cargo build --release -p llama-helper --features vulkan
           } else {
             Write-Host "Building llama-helper sidecar (CPU-only)..."
             cargo build --release -p llama-helper
