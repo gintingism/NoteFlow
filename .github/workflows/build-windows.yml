@@ -676,8 +676,10 @@ jobs:
         run: |
           if ("${{ steps.accel-profile.outputs.is_vulkan }}" -eq "true") {
             Write-Host "Building llama-helper sidecar with Vulkan GPU acceleration (NVIDIA RTX / AMD RX / Intel Arc)..."
+            # -j 1 sets Cargo NUM_JOBS=1 so cmake-rs passes /m:1 to MSBuild, preventing the
+            # vulkan-shaders-gen configure vs install race condition under MSBuild /m.
             $env:CMAKE_BUILD_PARALLEL_LEVEL = "1"
-            cargo build --release -p llama-helper --features vulkan
+            cargo build -j 1 --release -p llama-helper --features vulkan
           } else {
             Write-Host "Building llama-helper sidecar (CPU-only)..."
             cargo build --release -p llama-helper
