@@ -187,10 +187,94 @@ impl HardwareProfile {
     }
 
     fn has_cuda_support() -> bool {
-        // Check for CUDA environment or libraries
-        std::env::var("CUDA_PATH").is_ok() ||
-        std::env::var("CUDA_HOME").is_ok() ||
-        std::path::Path::new("/usr/local/cuda").exists()
+        if std::env::var("CUDA_PATH").is_ok()
+            || std::env::var("CUDA_HOME").is_ok()
+            || std::path::Path::new("/usr/local/cuda").exists()
+        {
+            return true;
+        }
+
+        #[cfg(target_os = "windows")]
+        {
+            for env_var in ["SystemRoot", "WINDIR"] {
+                if let Ok(system_root) = std::env::var(env_var) {
+                    if Path::new(&system_root)
+                        .join("System32")
+                        .join("nvcuda.dll")
+                        .is_file()
+                    {
+                        return true;
+                    }
+                }
+            }
+            return Path::new(r"C:\Windows\System32\nvcuda.dll").is_file();
+        }
+
+        #[cfg(not(target_os = "windows"))]
+        {
+            false
+        }
+    }
+
+    /// Detect human-readable GPU adapter name (NVIDIA RTX, AMD Radeon RX, Intel Arc, Apple Silicon).
+    pub fn detect_gpu_name() -> String {
+        static GPU_NAME: OnceLock<String> = OnceLock::new();
+        GPU_NAME
+            .get_or_init(|| {
+                #[cfg(target_os = "macos")]
+                {
+                    if std::env::consts::ARCH == "aarch64" {
+                        return "Apple Silicon GPU (Metal)".to_string();
+                    }
+                }
+
+                // Prefer nvidia-smi for exact NVIDIA RTX/GTX adapter name
+                let mut nvsmi = std::process::Command::new("nvidia-smi");
+                nvsmi.args(["--query-gpu=name", "--format=csv,noheader"]);
+                #[cfg(target_os = "windows")]
+                {
+                    use std::os::windows::process::CommandExt;
+                    nvsmi.creation_flags(0x08000000);
+                }
+                if let Ok(out) = nvsmi.output() {
+                    if out.status.success() {
+                        if let Ok(s) = String::from_utf8(out.stdout) {
+                            if let Some(first) = s.lines().next().map(str::trim) {
+                                if !first.is_empty() {
+                                    return first.to_string();
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Windows fallback for AMD Radeon RX / Intel Arc / integrated GPUs
+                #[cfg(target_os = "windows")]
+                {
+                    use std::os::windows::process::CommandExt;
+                    if let Ok(out) = std::process::Command::new("powershell")
+                        .creation_flags(0x08000000)
+                        .args([
+                            "-NoProfile",
+                            "-Command",
+                            "(Get-CimInstance Win32_VideoController | Sort-Object AdapterRAM -Descending | Select-Object -First 1).Name",
+                        ])
+                        .output()
+                    {
+                        if out.status.success() {
+                            if let Ok(s) = String::from_utf8(out.stdout) {
+                                let name = s.trim();
+                                if !name.is_empty() {
+                                    return name.to_string();
+                                }
+                            }
+                        }
+                    }
+                }
+
+                "CPU Only".to_string()
+            })
+            .clone()
     }
 
     fn has_vulkan_support() -> bool {

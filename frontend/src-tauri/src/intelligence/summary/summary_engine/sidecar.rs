@@ -52,6 +52,9 @@ pub struct SidecarManager {
 
     /// Idle timeout in seconds (configurable via env var)
     idle_timeout_secs: u64,
+
+    /// App data directory for loading runtime compute settings
+    app_data_dir: PathBuf,
 }
 
 /// RAII guard for tracking active requests
@@ -75,7 +78,7 @@ impl Drop for RequestGuard {
 
 impl SidecarManager {
     /// Create a new sidecar manager
-    pub fn new(_app_data_dir: PathBuf) -> Result<Self> {
+    pub fn new(app_data_dir: PathBuf) -> Result<Self> {
         let helper_binary_path = Self::resolve_helper_binary()?;
 
         // Get idle timeout from env var or use default
@@ -101,6 +104,7 @@ impl SidecarManager {
             helper_binary_path,
             current_model_path: Arc::new(RwLock::new(None)),
             idle_timeout_secs,
+            app_data_dir,
         })
     }
 
@@ -310,11 +314,23 @@ impl SidecarManager {
         #[cfg(unix)]
         command.arg("-n").arg("10").arg(&self.helper_binary_path);
 
+        let compute = crate::intelligence::compute::load_compute_settings_from_dir(&self.app_data_dir);
+        let compute_mode_str = match compute.mode {
+            crate::intelligence::compute::ComputeMode::Auto => "auto",
+            crate::intelligence::compute::ComputeMode::Gpu => "gpu",
+            crate::intelligence::compute::ComputeMode::Cpu => "cpu",
+        };
+
         command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::inherit()) // Log stderr to main process
-            .env("LLAMA_IDLE_TIMEOUT", self.idle_timeout_secs.to_string());
+            .env("LLAMA_IDLE_TIMEOUT", self.idle_timeout_secs.to_string())
+            .env("NOTEFLOW_COMPUTE_MODE", compute_mode_str);
+
+        if compute.cpu_threads > 0 {
+            command.env("NOTEFLOW_CPU_THREADS", compute.cpu_threads.to_string());
+        }
 
         #[cfg(target_os = "windows")]
         {

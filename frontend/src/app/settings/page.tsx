@@ -13,6 +13,7 @@ import { useConfig } from '@core/providers/ConfigContext';
 import { useLocale, TranslationKey } from '@core/providers/LocaleContext';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@ui/tabs';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { ComputeSettings } from '@/components/ComputeSettings';
 
 // Tabs configuration (constant)
 const TABS: ReadonlyArray<{ value: string; labelKey: TranslationKey; icon: typeof Settings2 }> = [
@@ -152,6 +153,7 @@ export default function SettingsPage() {
                   </button>
                 </div>
               </section>
+              <ComputeSettings />
               <PreferenceSettings />
             </TabsContent>
             <TabsContent value="recording" className="mt-6">

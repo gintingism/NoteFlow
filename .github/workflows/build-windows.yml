@@ -12,13 +12,13 @@ on:
           - release
         default: release
       acceleration:
-        description: 'Inference acceleration backend (cpu is ultra-stable; vulkan is for dedicated GPUs)'
+        description: 'Inference acceleration backend (vulkan supports NVIDIA RTX, AMD RX, Intel Arc with CPU fallback)'
         required: true
         type: choice
         options:
-          - cpu
           - vulkan
-        default: cpu
+          - cpu
+        default: vulkan
       sign-build:
         description: 'Sign the build'
         required: true
@@ -674,13 +674,14 @@ jobs:
       - name: Build llama-helper sidecar
         shell: pwsh
         run: |
-          # Build llama-helper without GPU features (CPU-only)
-          # Note: Vulkan build has CMake race condition issues with llama-cpp-sys-2
-          # The Tauri app itself uses whisper-rs with Vulkan for transcription
-          # llama-helper is for LLM inference and works fine on CPU
-          Write-Host "Building llama-helper sidecar (CPU-only)..."
-
-          cargo build --release -p llama-helper
+          if ("${{ steps.accel-profile.outputs.is_vulkan }}" -eq "true") {
+            Write-Host "Building llama-helper sidecar with Vulkan GPU acceleration (NVIDIA RTX / AMD RX / Intel Arc)..."
+            $env:CMAKE_BUILD_PARALLEL_LEVEL = "1"
+            cargo build --release -p llama-helper --features vulkan
+          } else {
+            Write-Host "Building llama-helper sidecar (CPU-only)..."
+            cargo build --release -p llama-helper
+          }
 
           if ($LASTEXITCODE -ne 0) {
             Write-Error "Failed to build llama-helper"

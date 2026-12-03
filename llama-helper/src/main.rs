@@ -183,30 +183,100 @@ fn audio_to_b64(samples: &[f32]) -> String {
 // VRAM Detection and GPU Layer Calculation
 // ============================================================================
 
-/// Detect available VRAM in GB
+/// Detect available VRAM in GB across Metal, NVIDIA (CUDA/Vulkan), and AMD/Intel (Windows).
 fn detect_vram_gb() -> f32 {
     #[cfg(feature = "metal")]
     {
-        // macOS Metal: Query recommended max working set size
         if let Some(vram) = detect_metal_vram() {
             eprintln!("Metal VRAM detected: {:.2} GB", vram);
             return vram;
         }
     }
 
-    #[cfg(feature = "cuda")]
+    // NVIDIA RTX/GTX (works for both CUDA and Vulkan builds)
+    if let Some(vram) = detect_nvidia_vram() {
+        eprintln!("NVIDIA VRAM detected: {:.2} GB", vram);
+        return vram;
+    }
+
+    // AMD Radeon RX / Intel Arc / Vulkan on Windows
+    #[cfg(target_os = "windows")]
     {
-        // NVIDIA CUDA: Query device memory
-        if let Some(vram) = detect_cuda_vram() {
-            eprintln!("CUDA VRAM detected: {:.2} GB", vram);
+        if let Some(vram) = detect_windows_gpu_vram() {
+            eprintln!("Windows GPU VRAM detected: {:.2} GB", vram);
             return vram;
         }
     }
 
-    /// TODO: Vulkan VRAM detection
-
     eprintln!("VRAM detection not available, using conservative estimate");
-    4.0 // Conservative fallback
+    4.0
+}
+
+fn detect_nvidia_vram() -> Option<f32> {
+    let mut cmd = std::process::Command::new("nvidia-smi");
+    cmd.args(["--query-gpu=memory.free", "--format=csv,noheader,nounits"]);
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
+    }
+    if let Ok(output) = cmd.output() {
+        if output.status.success() {
+            if let Ok(stdout) = String::from_utf8(output.stdout) {
+                if let Some(first_line) = stdout.lines().next() {
+                    if let Ok(mb) = first_line.trim().parse::<f32>() {
+                        if mb > 256.0 {
+                            return Some(mb / 1024.0);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
+#[cfg(target_os = "windows")]
+fn detect_windows_gpu_vram() -> Option<f32> {
+    use std::os::windows::process::CommandExt;
+    let output = std::process::Command::new("powershell")
+        .creation_flags(0x08000000)
+        .args([
+            "-NoProfile",
+            "-Command",
+            "(Get-CimInstance Win32_VideoController | Where-Object { $_.AdapterRAM -gt 0 } | Sort-Object AdapterRAM -Descending | Select-Object -First 1).AdapterRAM",
+        ])
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let bytes: u64 = String::from_utf8(output.stdout).ok()?.trim().parse().ok()?;
+    let gb = bytes as f32 / (1024.0 * 1024.0 * 1024.0);
+    // Win32_VideoController AdapterRAM is a 32-bit field (caps at ~4 GB on 8-24 GB cards),
+    // so only use it as a floor when NVIDIA SMI is unavailable.
+    if gb >= 1.0 {
+        Some(gb.max(4.0))
+    } else {
+        None
+    }
+}
+
+fn runtime_compute_mode() -> String {
+    std::env::var("NOTEFLOW_COMPUTE_MODE")
+        .unwrap_or_else(|_| "auto".to_string())
+        .to_lowercase()
+}
+
+fn runtime_threads() -> i32 {
+    if let Ok(raw) = std::env::var("NOTEFLOW_CPU_THREADS") {
+        if let Ok(parsed) = raw.trim().parse::<i32>() {
+            if parsed > 0 {
+                return parsed.min(32);
+            }
+        }
+    }
+    default_threads()
 }
 
 #[cfg(feature = "metal")]
@@ -314,13 +384,14 @@ fn calculate_gpu_layers(
     layers
 }
 
-/// Get default GPU layer count with smart detection
+/// Get default GPU layer count with smart detection and runtime mode override
 fn get_default_gpu_layers(model_path: &PathBuf, context_size: u32) -> u32 {
+    if runtime_compute_mode() == "cpu" {
+        eprintln!("Compute mode set to CPU-only: disabling GPU layer offload");
+        return 0;
+    }
+
     let vram = detect_vram_gb();
-    // TODO: Use actual model metadata instead of heuristics
-    // Heuristic: Estimate total layers based on file size
-    // 7B models (Q4) are ~4.1GB and have ~32-35 layers
-    // 1B models (Q4) are ~1.1GB and have ~20-28 layers
     let file_size_gb = std::fs::metadata(model_path)
         .map(|m| m.len() as f32 / 1024.0 / 1024.0 / 1024.0)
         .unwrap_or(0.0);
@@ -443,9 +514,9 @@ impl ModelState {
 
         eprintln!("📥 Loading projector: {}", path.display());
         let params = MtmdContextParams {
-            use_gpu: true,
+            use_gpu: runtime_compute_mode() != "cpu",
             print_timings: false,
-            n_threads: default_threads(),
+            n_threads: runtime_threads(),
             ..Default::default()
         };
         let path_str = path
@@ -477,7 +548,7 @@ impl ModelState {
         let start_time = Instant::now();
         let model = self.model.as_ref().context("Model not loaded")?;
 
-        let threads = default_threads();
+        let threads = runtime_threads();
 
         let ctx_params = LlamaContextParams::default()
             .with_n_ctx(Some(
