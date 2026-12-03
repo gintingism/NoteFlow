@@ -79,10 +79,11 @@ pub struct HfSummaryRepoFiles {
     pub files: Vec<HfSummaryFileItem>,
 }
 
-/// Conservative GGUF file size budget: 60% of total RAM in MiB so OS + KV cache
-/// stay out of heavy swap.
-pub fn max_recommended_gguf_mb(memory_gb: u8) -> u64 {
-    ((memory_gb as u64) * 1024 * 60) / 100
+/// Conservative GGUF file size budget based on user's configured RAM percentage
+/// (default 60%) so OS + KV cache stay out of heavy swap.
+pub fn max_recommended_gguf_mb(memory_gb: u8, budget_percent: u8) -> u64 {
+    let pct = budget_percent.clamp(40, 85) as u64;
+    ((memory_gb as u64) * 1024 * pct) / 100
 }
 
 fn gpu_label(gpu: GpuType) -> &'static str {
@@ -266,13 +267,19 @@ pub async fn search_hf_summary_models_cmd(
 }
 
 /// List `.gguf` files in a Hugging Face repo annotated with whether each file
-/// fits within 60% of this PC's RAM.
+/// fits within this PC's configured RAM budget.
 #[tauri::command]
-pub async fn get_hf_summary_repo_files_cmd(
+pub async fn get_hf_summary_repo_files_cmd<R: Runtime>(
+    app: AppHandle<R>,
     repo_id: String,
 ) -> Result<HfSummaryRepoFiles, String> {
     let profile = HardwareProfile::detect();
-    let max_mb = max_recommended_gguf_mb(profile.memory_gb);
+    let budget_pct = app
+        .path()
+        .app_data_dir()
+        .map(|d| crate::intelligence::compute::load_compute_settings_from_dir(&d).ram_budget_percent)
+        .unwrap_or(60);
+    let max_mb = max_recommended_gguf_mb(profile.memory_gb, budget_pct);
     let raw_files = crate::intelligence::stt::hf_hub::get_hf_repo_files(&repo_id)
         .await
         .map_err(|e| format!("Failed to list repo files: {e}"))?;
@@ -370,8 +377,8 @@ mod tests {
         assert_eq!(studio.tier_id, "studio");
         assert_eq!(studio.summary_model, "gemma4:26b-a4b");
 
-        assert_eq!(max_recommended_gguf_mb(4), 2457);
-        assert_eq!(max_recommended_gguf_mb(8), 4915);
-        assert_eq!(max_recommended_gguf_mb(16), 9830);
+        assert_eq!(max_recommended_gguf_mb(4, 60), 2457);
+        assert_eq!(max_recommended_gguf_mb(8, 50), 4096);
+        assert_eq!(max_recommended_gguf_mb(16, 75), 12288);
     }
 }

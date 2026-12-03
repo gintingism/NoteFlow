@@ -114,13 +114,16 @@ fn build_status(settings: ComputeSettings) -> ComputeStatus {
 }
 
 #[tauri::command]
-pub fn get_compute_settings<R: Runtime>(app: AppHandle<R>) -> ComputeStatus {
+pub async fn get_compute_settings<R: Runtime>(app: AppHandle<R>) -> ComputeStatus {
     let settings = app
         .path()
         .app_data_dir()
         .map(|d| load_compute_settings_from_dir(&d))
         .unwrap_or_default();
-    build_status(settings)
+    let fallback = settings.clone();
+    tokio::task::spawn_blocking(move || build_status(settings))
+        .await
+        .unwrap_or_else(|_| build_status(fallback))
 }
 
 #[tauri::command]
@@ -141,5 +144,37 @@ pub async fn save_compute_settings<R: Runtime>(
     // Restart sidecar lazily so the next summary/audio request spawns with updated GPU/CPU env vars.
     let _ = crate::intelligence::summary::summary_engine::force_shutdown_sidecar().await;
 
-    Ok(build_status(settings))
+    let fallback = settings.clone();
+    Ok(tokio::task::spawn_blocking(move || build_status(settings))
+        .await
+        .unwrap_or_else(|_| build_status(fallback)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn saves_and_loads_compute_settings_roundtrip() {
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(load_compute_settings_from_dir(dir.path()), ComputeSettings::default());
+
+        let custom = ComputeSettings {
+            mode: ComputeMode::Cpu,
+            cpu_threads: 4,
+            ram_budget_percent: 50,
+        };
+        save_compute_settings_to_dir(dir.path(), &custom).unwrap();
+        assert_eq!(load_compute_settings_from_dir(dir.path()), custom);
+    }
+
+    #[test]
+    fn cpu_mode_forces_gpu_disabled() {
+        let status = build_status(ComputeSettings {
+            mode: ComputeMode::Cpu,
+            cpu_threads: 0,
+            ram_budget_percent: 60,
+        });
+        assert!(!status.effective_gpu_enabled);
+    }
 }

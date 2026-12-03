@@ -298,22 +298,6 @@ fn detect_metal_vram() -> Option<f32> {
     None
 }
 
-#[cfg(feature = "cuda")]
-fn detect_cuda_vram() -> Option<f32> {
-    // Use nvidia-smi to query VRAM
-    if let Ok(output) = std::process::Command::new("nvidia-smi")
-        .args(&["--query-gpu=memory.free", "--format=csv,noheader,nounits"])
-        .output()
-    {
-        if let Ok(stdout) = String::from_utf8(output.stdout) {
-            if let Ok(mb) = stdout.trim().parse::<f32>() {
-                return Some(mb / 1024.0); // Convert MB to GB
-            }
-        }
-    }
-    None
-}
-
 /// Calculate safe GPU layer count based on VRAM, model file size, and context size
 fn calculate_gpu_layers(
     model_path: &PathBuf,
