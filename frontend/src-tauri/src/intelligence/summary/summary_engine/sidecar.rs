@@ -598,6 +598,7 @@ impl SidecarManager {
             should_shutdown: self.should_shutdown.clone(),
             active_request_count: self.active_request_count.clone(),
             helper_binary_path: self.helper_binary_path.clone(),
+            app_data_dir: self.app_data_dir.clone(),
             current_model_path: self.current_model_path.clone(),
             idle_timeout_secs: self.idle_timeout_secs,
         };
@@ -646,6 +647,7 @@ impl SidecarManager {
             should_shutdown: self.should_shutdown.clone(),
             active_request_count: self.active_request_count.clone(),
             helper_binary_path: self.helper_binary_path.clone(),
+            app_data_dir: self.app_data_dir.clone(),
             current_model_path: self.current_model_path.clone(),
             idle_timeout_secs: self.idle_timeout_secs,
         };
