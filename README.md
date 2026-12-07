@@ -93,6 +93,8 @@ pnpm run tauri:dev:vulkan
 
 Created and maintained by Bonifasius Toto Neguisa Ginting ([@gintingism](https://github.com/gintingism)).
 
-## License
+## Credits and license
 
-NoteFlow is licensed under the [GNU General Public License v3.0](LICENSE). Third-party license notices are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+NoteFlow builds on earlier MIT-licensed work from Meetily (Zackriya Solutions) and Conversationaly (Michael Bykovski), along with `transcribe.cpp` and `llama.cpp` for local inference.
+
+Modified and new code in this repository is distributed under the [GNU General Public License v3.0](LICENSE). Original MIT copyright and permission notices are preserved in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
