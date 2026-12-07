@@ -19,11 +19,14 @@
 // captures via stable wired path (built-in mic + ScreenCaptureKit from built-in).
 
 use anyhow::Result;
+#[cfg_attr(not(target_os = "macos"), allow(unused_imports))]
 use log::{info, warn};
 
 use super::configuration::AudioDevice;
+#[cfg_attr(not(target_os = "macos"), allow(unused_imports))]
 use super::microphone::{default_input_device, find_builtin_input_device};
 use super::speakers::default_output_device;
+#[cfg_attr(not(target_os = "macos"), allow(unused_imports))]
 use crate::capture::audio::device_detection::InputDeviceKind;
 
 /// Get safe recording devices with automatic Bluetooth fallback (macOS-specific)

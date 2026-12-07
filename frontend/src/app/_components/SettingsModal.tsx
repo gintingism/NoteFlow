@@ -7,6 +7,7 @@ import { Alert, AlertDescription, AlertTitle } from "@ui/alert";
 import { toast } from "sonner";
 import { useConfig } from "@core/providers/ConfigContext";
 import { useRecordingState } from "@core/providers/RecordingStateContext";
+import { useLocale } from "@core/providers/LocaleContext";
 
 type modalType = "modelSettings" | "deviceSettings" | "languageSettings" | "modelSelector" | "errorAlert" | "chunkDropWarning";
 
@@ -57,6 +58,7 @@ export function SettingsModals({
   } = useConfig();
 
   const { isRecording } = useRecordingState();
+  const { t } = useLocale();
 
   return <>
     {/* Legacy Settings Modal */}
@@ -248,7 +250,7 @@ export function SettingsModals({
           {/* Fixed Header */}
           <div className="flex justify-between items-center p-6 pb-4 border-b border-line">
             <h3 className="text-lg font-semibold text-ink">
-              {messages.modelSelector ? 'Speech Recognition Setup Required' : 'Transcription Model Settings'}
+              {messages.modelSelector ? t('speechSetupRequired') : t('transcriptionModelSettings')}
             </h3>
             <button
               onClick={() => onClose('modelSelector')}
@@ -283,8 +285,8 @@ export function SettingsModals({
                 <div className="w-11 h-6 bg-ink/10 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-ring rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-line after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-elevated after:border-line after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand"></div>
               </label>
               <div>
-                <p className="text-sm font-medium text-ink">Show Confidence Indicators</p>
-                <p className="text-xs text-ink-muted">Display colored dots showing transcription confidence quality</p>
+                <p className="text-sm font-medium text-ink">{t('showConfidence')}</p>
+                <p className="text-xs text-ink-muted">{t('showConfidenceDesc')}</p>
               </div>
             </div>
 
@@ -292,7 +294,7 @@ export function SettingsModals({
               onClick={() => onClose('modelSelector')}
               className="px-4 py-2 text-sm font-medium text-ink bg-sunken rounded-md hover:bg-ink/10 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-line"
             >
-              {messages.modelSelector ? 'Cancel' : 'Done'}
+              {messages.modelSelector ? t('navCancel') : t('modalDone')}
             </button>
           </div>
         </div>
@@ -303,14 +305,14 @@ export function SettingsModals({
     {modals.errorAlert && (
       <div className="fixed inset-0 bg-[oklch(var(--scrim)/0.55)] backdrop-blur-[2px] flex items-center justify-center z-modal">
         <Alert className="max-w-md mx-4 border-danger/40 bg-elevated shadow-xl">
-          <AlertTitle className="text-danger-ink">Recording Stopped</AlertTitle>
+          <AlertTitle className="text-danger-ink">{t('recordingStopped')}</AlertTitle>
           <AlertDescription className="text-danger-ink">
             {messages.errorAlert}
             <button
               onClick={() => onClose('errorAlert')}
               className="ml-2 text-danger-ink hover:text-danger-ink underline"
             >
-              Dismiss
+              {t('modalDismiss')}
             </button>
           </AlertDescription>
         </Alert>
@@ -321,14 +323,14 @@ export function SettingsModals({
     {modals.chunkDropWarning && (
       <div className="fixed inset-0 bg-[oklch(var(--scrim)/0.55)] backdrop-blur-[2px] flex items-center justify-center z-modal">
         <Alert className="max-w-lg mx-4 border-warn/40 bg-elevated shadow-xl">
-          <AlertTitle className="text-warn-ink">Transcription Performance Warning</AlertTitle>
+          <AlertTitle className="text-warn-ink">{t('transcriptionPerfWarning')}</AlertTitle>
           <AlertDescription className="text-warn-ink">
             {messages.chunkDropWarning}
             <button
               onClick={() => onClose('chunkDropWarning')}
               className="ml-2 text-warn-ink hover:text-warn-ink underline"
             >
-              Dismiss
+              {t('modalDismiss')}
             </button>
           </AlertDescription>
         </Alert>

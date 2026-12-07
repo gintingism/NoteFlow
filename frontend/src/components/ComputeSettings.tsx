@@ -47,7 +47,7 @@ export function ComputeSettings() {
       setStatus(updated);
       toast.success(t('computeSaved'));
     } catch (err) {
-      toast.error('Failed to save compute settings', {
+      toast.error(t('computeSaveError'), {
         description: err instanceof Error ? err.message : String(err),
       });
     } finally {
@@ -77,7 +77,7 @@ export function ComputeSettings() {
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-md border border-line bg-panel px-2.5 py-1 text-ink-muted">
             <Cpu className="h-3.5 w-3.5 text-info-ink" aria-hidden />
-            <span className="readout">{status.cpu_cores} cores</span>
+            <span className="readout">{status.cpu_cores} {t('computeCores')}</span>
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-md border border-line bg-panel px-2.5 py-1 text-ink-muted">
             <MemoryStick className="h-3.5 w-3.5 text-info-ink" aria-hidden />

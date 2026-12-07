@@ -6,8 +6,10 @@ import { Button } from "@ui/button"
 import { FolderOpen } from "lucide-react"
 import { invoke } from "@tauri-apps/api/core"
 import { useConfig, NotificationSettings } from "@core/providers/ConfigContext"
+import { useLocale } from "@core/providers/LocaleContext"
 
 export function PreferenceSettings() {
+  const { t } = useLocale();
   const {
     notificationSettings,
     storageLocations,
@@ -143,51 +145,48 @@ export function PreferenceSettings() {
     <div className="divide-y divide-line">
       <section className="flex flex-wrap items-center justify-between gap-3 pb-6">
         <div>
-          <h2 className="text-base font-medium text-ink">Notifications</h2>
+          <h2 className="text-base font-medium text-ink">{t('notificationsTitle')}</h2>
           <p className="mt-0.5 max-w-[54ch] text-sm text-ink-muted">
-            Show a system notification when a recording starts and stops.
+            {t('notificationsDesc')}
           </p>
         </div>
         <Switch
           checked={notificationsEnabledValue}
           onCheckedChange={setNotificationsEnabled}
-          aria-label="Recording notifications"
+          aria-label={t('notificationsTitle')}
         />
       </section>
 
       <section className="flex flex-wrap items-center justify-between gap-3 py-6">
         <div>
-          <h2 className="text-base font-medium text-ink">Offer to record on calls</h2>
+          <h2 className="text-base font-medium text-ink">{t('callNudgeTitle')}</h2>
           <p className="mt-0.5 max-w-[54ch] text-sm text-ink-muted">
-            When something starts using your microphone and nothing is
-            recording, show a small window offering to start. It will not
-            appear over a call that is full screen on its own desktop.
+            {t('callNudgeDesc')}
           </p>
         </div>
         <Switch
           checked={callNudgeEnabled}
           onCheckedChange={handleCallNudgeChange}
-          aria-label="Offer to record when a meeting app launches"
+          aria-label={t('callNudgeTitle')}
         />
       </section>
 
       <section className="py-6">
-        <h2 className="text-base font-medium text-ink">Where your data lives</h2>
+        <h2 className="text-base font-medium text-ink">{t('dataLocationTitle')}</h2>
         <p className="mt-0.5 max-w-[62ch] text-sm text-ink-muted">
-          Everything stays on this machine. Recordings, the transcript database,
-          and downloaded models are all in your application data directory.
+          {t('dataLocationDesc')}
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-ink">Meeting recordings</p>
+            <p className="text-sm font-medium text-ink">{t('meetingRecordingsLabel')}</p>
             <p className="readout mt-0.5 break-all text-2xs text-ink-muted">
               {storageLocations?.recordings || '…'}
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={() => handleOpenFolder('recordings')}>
             <FolderOpen aria-hidden />
-            Open folder
+            {t('openFolder')}
           </Button>
         </div>
       </section>

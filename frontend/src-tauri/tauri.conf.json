@@ -12,7 +12,7 @@
     "app": {
         "windows": [
             {
-                "title": "Noteflow",
+                "title": "NoteFlow",
                 "width": 1100,
                 "height": 700,
                 "minWidth": 720,
@@ -46,8 +46,6 @@
                     "permissions": [
                         "fs:default",
                         "fs:allow-read-file",
-                        "fs:read-all",
-                        "fs:write-all",
                         "fs:allow-app-read",
                         "fs:allow-app-write",
                         "fs:allow-download-write",
