@@ -94,7 +94,7 @@ export function HardwareProfileSelector({
               </span>
             </h4>
             <p className="text-2xs text-ink-muted">
-              Pilih profil sesuai kapasitas laptop/PC Anda agar transkripsi berjalan mulus dan hemat daya.
+              Pilih profil sesuai kapasitas laptop/PC Anda agar transkripsi berjalan lancar dan hemat daya.
             </p>
           </div>
         </div>

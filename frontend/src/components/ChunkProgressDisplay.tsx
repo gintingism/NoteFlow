@@ -1,4 +1,5 @@
 import React from 'react';
+import { CheckCircle2, Clock, Loader2, XCircle } from 'lucide-react';
 
 export interface ChunkStatus {
   chunk_id: number;
@@ -62,14 +63,14 @@ export function ChunkProgressDisplay({
   const getChunkStatusIcon = (status: ChunkStatus['status']) => {
     switch (status) {
       case 'completed':
-        return '✅';
+        return <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />;
       case 'processing':
-        return '⚡';
+        return <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />;
       case 'failed':
-        return '❌';
+        return <XCircle className="h-3.5 w-3.5" aria-hidden />;
       case 'pending':
       default:
-        return '⏳';
+        return <Clock className="h-3.5 w-3.5" aria-hidden />;
     }
   };
 
@@ -246,7 +247,7 @@ export function ChunkProgressDisplay({
       {progress.completed_chunks === progress.total_chunks && progress.total_chunks > 0 && (
         <div className="mt-4 bg-brand-soft border border-brand/40 rounded-lg p-3">
           <div className="flex items-center space-x-2">
-            <span className="text-brand">🎉</span>
+            <CheckCircle2 className="h-4 w-4 text-brand shrink-0" aria-hidden />
             <span className="text-sm font-medium text-brand">
               Processing completed! All {progress.total_chunks} chunks have been transcribed.
             </span>
