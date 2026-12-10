@@ -9,6 +9,7 @@ import {
 import { Cpu, Zap, Scale, Award, Check, Sparkles, Loader2 } from 'lucide-react';
 import { Button } from '@ui/button';
 import { toast } from 'sonner';
+import { useLocale } from '@core/providers/LocaleContext';
 
 interface Props {
   currentModel?: string;
@@ -21,6 +22,7 @@ export function HardwareProfileSelector({
   onModelSelected,
   onRefreshModels
 }: Props) {
+  const { t } = useLocale();
   const [selectedProfile, setSelectedProfile] = useState<HardwareProfile>('balanced');
   const [isApplying, setIsApplying] = useState(false);
 
@@ -88,13 +90,13 @@ export function HardwareProfileSelector({
           </div>
           <div>
             <h4 className="text-xs font-semibold text-ink flex items-center gap-1.5">
-              <span>Optimasi Hardware &amp; Profil Perangkat</span>
+              <span>{t('hwProfileTitle')}</span>
               <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-brand-soft text-brand-soft-ink">
-                Auto-Tuning
+                {t('hwProfileAutoTuning')}
               </span>
             </h4>
             <p className="text-2xs text-ink-muted">
-              Pilih profil sesuai kapasitas laptop/PC Anda agar transkripsi berjalan lancar dan hemat daya.
+              {t('hwProfileDesc')}
             </p>
           </div>
         </div>
@@ -159,10 +161,10 @@ export function HardwareProfileSelector({
                 ) : isCurrentActive ? (
                   <>
                     <Check className="size-3 mr-1 text-brand" strokeWidth={2} />
-                    <span>Aktif</span>
+                    <span>{t('hwProfileActive')}</span>
                   </>
                 ) : (
-                  <span>Terapkan Profil</span>
+                  <span>{t('hwProfileApply')}</span>
                 )}
               </Button>
             </div>

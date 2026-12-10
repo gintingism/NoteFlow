@@ -1,4 +1,5 @@
 import { Loader2 } from 'lucide-react';
+import { useLocale } from '@core/providers/LocaleContext';
 
 interface StatusOverlaysProps {
   isProcessing: boolean; // Finalizing transcription after recording stops
@@ -26,10 +27,11 @@ function StatusOverlay({ show, message }: { show: boolean; message: string }) {
 }
 
 export function StatusOverlays({ isProcessing, isSaving }: StatusOverlaysProps) {
+  const { t } = useLocale();
   return (
     <>
-      <StatusOverlay show={isProcessing} message="Finalizing transcription…" />
-      <StatusOverlay show={isSaving} message="Saving to this machine…" />
+      <StatusOverlay show={isProcessing} message={t('finalizingTranscription')} />
+      <StatusOverlay show={isSaving} message={t('savingToMachine')} />
     </>
   );
 }

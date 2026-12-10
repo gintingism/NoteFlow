@@ -6,8 +6,10 @@ import { Popover, PopoverTrigger, PopoverContent } from '@ui/popover';
 import { LanguagePickerPopover } from '@/components/LanguagePickerPopover';
 import { useRecentLanguages } from '@core/hooks/useRecentLanguages';
 import { labelForCode } from '@core/lib/summary-languages';
+import { useLocale } from '@core/providers/LocaleContext';
 
 export function SummaryLanguageSettings() {
+  const { t } = useLocale();
   const { recents, pinned, addRecent, removeRecent, setPinned } = useRecentLanguages();
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -19,11 +21,10 @@ export function SummaryLanguageSettings() {
     <div className="bg-elevated rounded-lg border border-line p-6 shadow-sm relative">
       <div className="flex items-center gap-2 mb-2">
         <Globe size={18} className="text-ink-muted" />
-        <h3 className="text-lg font-semibold text-ink">Summary Language</h3>
+        <h3 className="text-lg font-semibold text-ink">{t('sumLangTitle')}</h3>
       </div>
       <p className="text-sm text-ink-muted mb-4">
-        Pin one language as the default for new meetings. Unpinned languages remain as
-        quick-switch options in the summary generator. Auto uses the dominant transcript language.
+        {t('sumLangDesc')}
       </p>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -74,7 +75,7 @@ export function SummaryLanguageSettings() {
               disabled={recents.length >= 5}
               className="inline-flex items-center gap-1 rounded-full border border-dashed border-line px-3 py-1 text-sm text-ink-muted hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
             >
-              ＋ Add language
+              {t('sumLangAddBtn')}
             </button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-auto p-0 border-0 shadow-none bg-transparent">
@@ -93,8 +94,8 @@ export function SummaryLanguageSettings() {
 
       <p className="text-xs text-ink-faint mt-3">
         {pinned
-          ? `Default: ${labelForCode(pinned)} - click it again to unset. Max 5 quick-switch options.`
-          : 'Click any language to set it as your default. Max 5 quick-switch options.'}
+          ? `${labelForCode(pinned)} - ${t('sumLangHintDefault')}`
+          : t('sumLangHintNone')}
       </p>
     </div>
   );

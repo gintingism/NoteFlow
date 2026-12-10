@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { Button } from '@ui/button'
+import { LocaleProvider, useLocale } from '@core/providers/LocaleContext'
 
 declare global {
   interface Window {
@@ -17,8 +18,9 @@ declare global {
  * it differs by platform (microphone on macOS, app launch elsewhere) — so the
  * window needs no IPC just to know what it is talking about.
  */
-export default function NudgePage() {
-  const [headline, setHeadline] = useState('A call may have started')
+function NudgeCard() {
+  const { t } = useLocale()
+  const [headline, setHeadline] = useState(t('nudgeDefaultHeadline'))
 
   useEffect(() => {
     if (window.__NUDGE_HEADLINE) setHeadline(window.__NUDGE_HEADLINE)
@@ -36,19 +38,27 @@ export default function NudgePage() {
         <div>
           <p className="text-sm font-medium text-ink">{headline}</p>
           <p className="mt-0.5 text-2xs text-ink-muted">
-            Noteflow is not recording.
+            {t('nudgeNotRecording')}
           </p>
         </div>
 
         <div className="flex items-center justify-end gap-2">
           <Button variant="ghost" size="sm" onClick={dismiss}>
-            Not now
+            {t('nudgeNotNow')}
           </Button>
           <Button variant="destructive" size="sm" onClick={start}>
-            Start recording
+            {t('startRecording')}
           </Button>
         </div>
       </div>
     </>
+  )
+}
+
+export default function NudgePage() {
+  return (
+    <LocaleProvider>
+      <NudgeCard />
+    </LocaleProvider>
   )
 }

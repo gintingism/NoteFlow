@@ -6,6 +6,7 @@ import { ButtonGroup } from '@ui/button-group';
 import { Copy, FolderOpen, Loader2, RefreshCw, Users } from 'lucide-react';
 import { RetranscribeDialog } from './RetranscribeDialog';
 import { useSpeakerLabelling } from '@core/hooks/useSpeakerLabelling';
+import { useLocale } from '@core/providers/LocaleContext';
 
 
 interface TranscriptButtonGroupProps {
@@ -26,6 +27,7 @@ export function TranscriptButtonGroup({
   meetingFolderPath,
   onRefetchTranscripts,
 }: TranscriptButtonGroupProps) {
+  const { t } = useLocale();
   const [showRetranscribeDialog, setShowRetranscribeDialog] = useState(false);
 
   const handleRetranscribeComplete = useCallback(async () => {
@@ -57,7 +59,7 @@ export function TranscriptButtonGroup({
           title={transcriptCount === 0 ? 'No transcript available' : 'Copy Transcript'}
         >
           <Copy />
-          <span className="hidden lg:inline">Copy</span>
+          <span className="hidden lg:inline">{t('txCopy')}</span>
         </Button>
 
         <Button
@@ -70,7 +72,7 @@ export function TranscriptButtonGroup({
           title="Open Recording Folder"
         >
           <FolderOpen className="xl:mr-2" size={18} />
-          <span className="hidden lg:inline">Recording</span>
+          <span className="hidden lg:inline">{t('txRecording')}</span>
         </Button>
 
         {meetingId && meetingFolderPath && (
@@ -84,7 +86,7 @@ export function TranscriptButtonGroup({
             title="Retranscribe to enhance your recorded audio"
           >
             <RefreshCw className="xl:mr-2" size={18} />
-            <span className="hidden lg:inline">Retranscribe</span>
+            <span className="hidden lg:inline">{t('txRetranscribe')}</span>
           </Button>
         )}
 
@@ -108,7 +110,7 @@ export function TranscriptButtonGroup({
             ) : (
               <Users className="xl:mr-2" size={18} />
             )}
-            <span className="hidden lg:inline">Speakers</span>
+            <span className="hidden lg:inline">{t('txSpeakers')}</span>
           </Button>
         )}
       </ButtonGroup>

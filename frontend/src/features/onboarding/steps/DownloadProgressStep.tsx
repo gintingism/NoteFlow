@@ -5,6 +5,7 @@ import { Mic, Sparkles, Check, Loader2, Download } from 'lucide-react';
 import { Button } from '@ui/button';
 import { OnboardingContainer } from '@features/onboarding/OnboardingContainer';
 import { useOnboarding } from '@core/providers/OnboardingContext';
+import { useLocale } from '@core/providers/LocaleContext';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getSummaryModelSizeLabel, getSummaryModelSizeMb } from '@core/lib/onboarding-summary-model';
@@ -23,6 +24,7 @@ interface DownloadState {
 }
 
 export function DownloadProgressStep() {
+  const { t } = useLocale();
   const {
     goNext,
     selectedSummaryModel,
@@ -392,7 +394,8 @@ export function DownloadProgressStep() {
     icon: React.ReactNode,
     state: DownloadState,
     modelSize: string,
-    sizeUnit = 'MB'
+    sizeUnit = 'MB',
+    onRetry?: () => void
   ) => (
     <div className="bg-elevated rounded-xl border border-line p-5">
       <div className="flex items-center justify-between mb-4">
@@ -407,7 +410,7 @@ export function DownloadProgressStep() {
         </div>
         <div>
           {state.status === 'waiting' && (
-            <span className="text-sm text-ink-muted">Waiting...</span>
+            <span className="text-sm text-ink-muted">{t('onbWaiting')}</span>
           )}
           {state.status === 'downloading' && (
             <Loader2 className="w-5 h-5 text-ink animate-spin" />
@@ -418,7 +421,7 @@ export function DownloadProgressStep() {
             </div>
           )}
           {state.status === 'error' && (
-            <span className="text-sm text-danger-ink">Failed</span>
+            <span className="text-sm text-danger-ink">{t('onbFailed')}</span>
           )}
         </div>
       </div>
@@ -452,18 +455,18 @@ export function DownloadProgressStep() {
 
       {state.status === 'error' && state.error && (
         <div className="mt-2 p-3 bg-danger-soft border border-danger/40 rounded-md">
-          <p className="text-sm text-danger-ink font-medium">Download Error</p>
+          <p className="text-sm text-danger-ink font-medium">{t('onbDownloadError')}</p>
           <p className="text-xs text-danger-ink mt-1">{state.error}</p>
-          {(title === 'Transcription Engine' || title === 'Summary Engine') && (
+          {onRetry && (
             <button
-              onClick={title === 'Transcription Engine' ? handleRetryDownload : handleRetrySummaryDownload}
+              onClick={onRetry}
               className="mt-3 w-full h-9 px-4 bg-ink hover:bg-ink/90 text-canvas text-sm font-medium rounded-md transition-colors flex items-center justify-center gap-2"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                       d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              Try Again
+              {t('dlgTryAgain')}
             </button>
           )}
         </div>
@@ -473,8 +476,8 @@ export function DownloadProgressStep() {
 
   return (
     <OnboardingContainer
-      title="Getting things ready"
-      description="You can start using Noteflow after downloading the Transcription Engine."
+      title={t('onbReadyTitle')}
+      description={t('onbReadyDesc')}
       step={3}
       totalSteps={isMac ? 4 : 3}
     >
@@ -482,18 +485,21 @@ export function DownloadProgressStep() {
         {/* Download Cards */}
         <div className="w-full max-w-lg space-y-4">
           {renderDownloadCard(
-            'Transcription Engine',
+            t('onbTxEngine'),
             <Mic className="w-5 h-5 text-ink-muted" />,
             parakeetState,
-            '~716 MB'
+            '~716 MB',
+            'MB',
+            handleRetryDownload
           )}
 
           {renderDownloadCard(
-            'Summary Engine',
+            t('onbSumEngine'),
             <Sparkles className="w-5 h-5 text-ink-muted" />,
             summaryState,
             getSummaryModelSizeLabel(selectedSummaryModel || recommendedSummaryModel),
-            'MiB'
+            'MiB',
+            handleRetrySummaryDownload
           )}
         </div>
 
@@ -510,9 +516,9 @@ export function DownloadProgressStep() {
               <div className="flex items-start gap-3">
                 <Download className="w-5 h-5 text-ink-muted flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium">You can continue while this finishes</p>
+                  <p className="font-medium">{t('onbContinueHintTitle')}</p>
                   <p className="text-ink mt-1">
-                    Download will continue in the background.
+                    {t('onbContinueHintDesc')}
                   </p>
                 </div>
               </div>
@@ -530,7 +536,7 @@ export function DownloadProgressStep() {
             {(isCompleting || !parakeetDownloaded) ? (
               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
             ) : (
-              'Continue'
+              t('onbContinue')
             )}
           </Button>
         </div>

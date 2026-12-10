@@ -3,29 +3,31 @@ import { Lock, Sparkles, Cpu } from 'lucide-react';
 import { Button } from '@ui/button';
 import { OnboardingContainer } from '@features/onboarding/OnboardingContainer';
 import { useOnboarding } from '@core/providers/OnboardingContext';
+import { useLocale } from '@core/providers/LocaleContext';
 
 export function WelcomeStep() {
   const { goNext } = useOnboarding();
+  const { t } = useLocale();
 
   const features = [
     {
       icon: Lock,
-      title: 'Your data never leaves your device',
+      title: t('onbFeatPrivacy'),
     },
     {
       icon: Sparkles,
-      title: 'Intelligent summaries & insights',
+      title: t('onbFeatSummary'),
     },
     {
       icon: Cpu,
-      title: 'Works offline, no cloud required',
+      title: t('onbFeatOffline'),
     },
   ];
 
   return (
     <OnboardingContainer
-      title="Welcome to Noteflow"
-      description="Record. Transcribe. Summarize. All on your device."
+      title={t('onbWelcomeTitle')}
+      description={t('onbWelcomeDesc')}
       step={1}
       hideProgress={true}
     >
@@ -56,9 +58,9 @@ export function WelcomeStep() {
             onClick={goNext}
             className="w-full h-11 bg-ink hover:bg-ink/90 text-canvas"
           >
-            Get Started
+            {t('onbGetStarted')}
           </Button>
-          <p className="text-xs text-center text-ink-muted">Takes less than 3 minutes</p>
+          <p className="text-xs text-center text-ink-muted">{t('onbTakesTime')}</p>
         </div>
       </div>
     </OnboardingContainer>

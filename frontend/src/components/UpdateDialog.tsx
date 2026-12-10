@@ -13,6 +13,7 @@ import { updateService, UpdateInfo, UpdateProgress } from '@core/services/update
 import { check, Update } from '@tauri-apps/plugin-updater';
 import { relaunch } from '@tauri-apps/plugin-process';
 import { toast } from 'sonner';
+import { useLocale } from '@core/providers/LocaleContext';
 
 interface UpdateDialogProps {
   open: boolean;
@@ -21,6 +22,7 @@ interface UpdateDialogProps {
 }
 
 export function UpdateDialog({ open, onOpenChange, updateInfo }: UpdateDialogProps) {
+  const { t } = useLocale();
   const [isDownloading, setIsDownloading] = useState(false);
   const [progress, setProgress] = useState<UpdateProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -190,26 +192,26 @@ export function UpdateDialog({ open, onOpenChange, updateInfo }: UpdateDialogPro
             {isDownloading ? (
               <>
                 <Loader2 className="h-5 w-5 animate-spin text-info-ink" />
-                Downloading Update
+                {t('updDownloading')}
               </>
             ) : error ? (
               <>
                 <AlertCircle className="h-5 w-5 text-danger-ink" />
-                Update Error
+                {t('updError')}
               </>
             ) : (
               <>
                 <Download className="h-5 w-5 text-info-ink" />
-                Update Available
+                {t('updAvailable')}
               </>
             )}
           </DialogTitle>
           <DialogDescription>
             {isDownloading
-              ? 'Downloading the latest version...'
+              ? t('updDescDownloading')
               : error
-              ? 'An error occurred while updating'
-              : `A new version (${updateInfo.version}) is available`}
+              ? t('updDescError')
+              : `${t('updAvailable')} (${updateInfo.version})`}
           </DialogDescription>
         </DialogHeader>
 
@@ -218,16 +220,16 @@ export function UpdateDialog({ open, onOpenChange, updateInfo }: UpdateDialogPro
             <>
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Current Version:</span>
+                  <span className="text-muted-foreground">{t('updCurrentVer')}</span>
                   <span className="font-medium">{updateInfo.currentVersion}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">New Version:</span>
+                  <span className="text-muted-foreground">{t('updNewVer')}</span>
                   <span className="font-medium text-info-ink">{updateInfo.version}</span>
                 </div>
                 {updateInfo.date && (
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Release Date:</span>
+                    <span className="text-muted-foreground">{t('updReleaseDate')}</span>
                     <span className="font-medium">{formatDate(updateInfo.date)}</span>
                   </div>
                 )}
@@ -262,7 +264,7 @@ export function UpdateDialog({ open, onOpenChange, updateInfo }: UpdateDialogPro
                 </div>
               </div>
               <p className="text-sm text-muted-foreground text-center">
-                The app will restart automatically after installation
+                {t('updRestartHint')}
               </p>
             </div>
           )}
@@ -278,17 +280,17 @@ export function UpdateDialog({ open, onOpenChange, updateInfo }: UpdateDialogPro
           {!isDownloading && !error && (
             <>
               <Button variant="outline" onClick={() => handleOpenChange(false)}>
-                Later
+                {t('updLater')}
               </Button>
               <Button onClick={handleDownloadAndInstall} className="bg-brand hover:bg-brand-hover">
                 <Download className="h-4 w-4 mr-2" />
-                Download & Install
+                {t('updDownloadInstall')}
               </Button>
             </>
           )}
           {error && (
             <Button variant="outline" onClick={() => handleOpenChange(false)}>
-              Close
+              {t('tplClose')}
             </Button>
           )}
         </DialogFooter>

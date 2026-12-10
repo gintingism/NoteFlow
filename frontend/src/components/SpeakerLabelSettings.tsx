@@ -3,6 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { toast } from 'sonner';
 import { Switch } from '@ui/switch';
 import { useConfig } from '@core/providers/ConfigContext';
+import { useLocale } from '@core/providers/LocaleContext';
 
 /**
  * The speaker-labelling toggle.
@@ -14,6 +15,7 @@ import { useConfig } from '@core/providers/ConfigContext';
  */
 export function SpeakerLabelSettings() {
   const { isAutoLabelSpeakers, toggleIsAutoLabelSpeakers } = useConfig();
+  const { t } = useLocale();
   const [sizeMb, setSizeMb] = useState<number | null>(null);
   const [downloaded, setDownloaded] = useState<boolean | null>(null);
   const [downloading, setDownloading] = useState(false);
@@ -55,10 +57,10 @@ export function SpeakerLabelSettings() {
         await invoke('download_diarizer_command');
         setDownloaded(true);
         toggleIsAutoLabelSpeakers(true);
-        toast.success('Speaker model downloaded.');
+        toast.success(t('speakerModelDownloaded'));
       } catch (error) {
         toggleIsAutoLabelSpeakers(false);
-        toast.error(`Could not download the speaker model: ${String(error)}`);
+        toast.error(`${t('speakerModelDownloadError')} ${String(error)}`);
       } finally {
         setDownloading(false);
       }
@@ -70,11 +72,9 @@ export function SpeakerLabelSettings() {
     <div className="bg-elevated rounded-lg border border-line p-6 shadow-sm">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h3 className="text-lg font-semibold text-ink mb-2">Label speakers</h3>
+          <h3 className="text-lg font-semibold text-ink mb-2">{t('speakerLabelTitle')}</h3>
           <p className="text-sm text-ink-muted">
-            After a recording, work out who spoke and label the transcript. Up to four speakers,
-            numbered — rename them on the meeting itself. You can also run this by hand on any
-            meeting from the Speakers button.
+            {t('speakerLabelDesc')}
           </p>
           {sizeMb !== null && downloaded === false && (
             <p className="text-sm text-ink-muted mt-2">

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { toast } from 'sonner';
 import { ChevronDown, ChevronUp, Copy, FileText, Plus, RotateCcw, Trash2, X } from 'lucide-react';
+import { useLocale } from '@core/providers/LocaleContext';
 
 // Section field names are snake_case because Tauri's camelCase conversion only
 // applies to command arguments, not to nested struct fields.
@@ -47,6 +48,7 @@ function isComplete(template: Template): boolean {
 }
 
 export function SummaryTemplateSettings() {
+  const { t } = useLocale();
   const [templates, setTemplates] = useState<TemplateInfo[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
@@ -147,21 +149,20 @@ export function SummaryTemplateSettings() {
       <div className="flex items-start justify-between gap-4 mb-2">
         <div className="flex items-center gap-2">
           <FileText size={18} className="text-ink-muted" />
-          <h3 className="text-lg font-semibold text-ink">Summary Templates</h3>
+          <h3 className="text-lg font-semibold text-ink">{t('tplTitle')}</h3>
         </div>
         <button
           type="button"
-          onClick={() => startCreate('standard_meeting', 'New Template')}
+          onClick={() => startCreate('standard_meeting', t('tplNewBtn'))}
           disabled={busy || draft !== null}
           className="inline-flex items-center gap-1.5 rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-brand-ink hover:bg-brand-hover disabled:opacity-50"
         >
           <Plus size={14} />
-          New template
+          {t('tplNewBtn')}
         </button>
       </div>
       <p className="text-sm text-ink-muted mb-4">
-        Each template defines the sections of a generated summary and tells the model what to put in
-        them. Templates that ship with the app can be edited and reset again.
+        {t('tplDesc')}
       </p>
 
       <ul className="divide-y divide-line">
@@ -179,12 +180,12 @@ export function SummaryTemplateSettings() {
                   disabled={busy}
                   className="rounded-md px-2 py-1 text-sm text-ink hover:bg-sunken disabled:opacity-50"
                 >
-                  {draft?.id === info.id ? 'Close' : 'Edit'}
+                  {draft?.id === info.id ? t('tplClose') : t('tplEdit')}
                 </button>
                 <button
                   type="button"
-                  aria-label={`Duplicate ${info.name}`}
-                  title="Duplicate"
+                  aria-label={`${t('tplDuplicate')} ${info.name}`}
+                  title={t('tplDuplicate')}
                   onClick={() => startCreate(info.id, `${info.name} (copy)`)}
                   disabled={busy || draft !== null}
                   className="rounded-md p-1.5 text-ink-muted hover:bg-sunken hover:text-ink disabled:opacity-50"
@@ -193,8 +194,8 @@ export function SummaryTemplateSettings() {
                 </button>
                 <button
                   type="button"
-                  aria-label={info.builtin ? `Reset ${info.name}` : `Delete ${info.name}`}
-                  title={info.builtin ? 'Reset to default' : 'Delete'}
+                  aria-label={info.builtin ? `${t('tplReset')} ${info.name}` : `${t('tplDelete')} ${info.name}`}
+                  title={info.builtin ? t('tplReset') : t('tplDelete')}
                   onClick={() => remove(info)}
                   disabled={busy}
                   className="rounded-md p-1.5 text-ink-muted hover:bg-danger-soft hover:text-danger-ink disabled:opacity-50"
@@ -211,7 +212,7 @@ export function SummaryTemplateSettings() {
 
       {draft?.id === null && (
         <div className="mt-4 border-t border-line pt-4">
-          <p className="mb-2 text-sm font-medium text-ink">New template</p>
+          <p className="mb-2 text-sm font-medium text-ink">{t('tplNewBtn')}</p>
           {renderEditor()}
         </div>
       )}
@@ -230,7 +231,7 @@ export function SummaryTemplateSettings() {
       <div className="mt-3 space-y-4 rounded-md bg-sunken p-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-ink-muted">Name</span>
+            <span className="mb-1 block text-xs font-medium text-ink-muted">{t('tplName')}</span>
             <input
               value={template.name}
               onChange={(e) => patch({ name: e.target.value })}
@@ -238,7 +239,7 @@ export function SummaryTemplateSettings() {
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-ink-muted">Description</span>
+            <span className="mb-1 block text-xs font-medium text-ink-muted">{t('tplDescription')}</span>
             <input
               value={template.description}
               onChange={(e) => patch({ description: e.target.value })}
@@ -253,7 +254,7 @@ export function SummaryTemplateSettings() {
               <input
                 value={section.title}
                 onChange={(e) => patchSection(index, { title: e.target.value })}
-                placeholder="Section title"
+                placeholder={t('tplSectionTitle')}
                 className="flex-1 rounded-md border border-line bg-elevated px-3 py-1.5 text-sm font-medium text-ink focus:outline-none focus:ring-1 focus:ring-ring"
               />
               <select
@@ -267,9 +268,9 @@ export function SummaryTemplateSettings() {
                 }
                 className="rounded-md border border-line bg-elevated px-2 py-1.5 text-sm text-ink focus:outline-none focus:ring-1 focus:ring-ring"
               >
-                <option value="paragraph">Paragraph</option>
-                <option value="list">List</option>
-                <option value="string">Single line</option>
+                <option value="paragraph">{t('tplFormatParagraph')}</option>
+                <option value="list">{t('tplFormatList')}</option>
+                <option value="string">{t('tplFormatString')}</option>
               </select>
               <button
                 type="button"

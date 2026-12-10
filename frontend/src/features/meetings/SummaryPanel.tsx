@@ -14,6 +14,7 @@ import { Button } from '@ui/button';
 import { Popover, PopoverTrigger, PopoverContent } from '@ui/popover';
 import { LanguagePickerPopover } from '@/components/LanguagePickerPopover';
 import { useRecentLanguages } from '@core/hooks/useRecentLanguages';
+import { useLocale } from '@core/providers/LocaleContext';
 import { labelForCode } from '@core/lib/summary-languages';
 import {
   readMeetingSummaryLanguage,
@@ -113,9 +114,10 @@ export function SummaryPanel({
     };
   } | null>(null);
   activeMeetingIdRef.current = meeting.id;
+  const { t } = useLocale();
   const { addRecent } = useRecentLanguages();
 
-  const effectiveLangLabel = summaryLang ? labelForCode(summaryLang) : 'Auto';
+  const effectiveLangLabel = summaryLang ? labelForCode(summaryLang) : t('sumAutoLabel');
   const isLocalFallbackLanguage = summaryLangStorage === 'local_fallback';
   const autoSubtitle = isLocalFallbackLanguage
     ? 'Saved on this device for folderless meetings'

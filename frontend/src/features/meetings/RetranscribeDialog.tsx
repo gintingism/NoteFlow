@@ -23,6 +23,7 @@ import { useConfig } from '@core/providers/ConfigContext';
 import { LANGUAGES } from '@core/constants/languages';
 import { useTranscriptionModels, ModelOption } from '@core/hooks/useTranscriptionModels';
 import { languageNames, languagesSummary } from '@core/lib/languages';
+import { useLocale } from '@core/providers/LocaleContext';
 
 interface RetranscribeDialogProps {
   open: boolean;
@@ -58,6 +59,7 @@ export function RetranscribeDialog({
   meetingFolderPath,
   onComplete,
 }: RetranscribeDialogProps) {
+  const { t } = useLocale();
   const { selectedLanguage, transcriptModelConfig } = useConfig();
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState<RetranscriptionProgress | null>(null);
@@ -217,7 +219,7 @@ export function RetranscribeDialog({
         await invoke('cancel_retranscription_command');
         setIsProcessing(false);
         setProgress(null);
-        toast.info('Retranscription cancelled');
+        toast.info(t('retCancelled'));
       } catch (err) {
         console.error('Failed to cancel retranscription:', err);
       }
@@ -257,26 +259,26 @@ export function RetranscribeDialog({
             {isProcessing ? (
               <>
                 <Loader2 className="h-5 w-5 animate-spin text-info-ink" />
-                Retranscribing...
+                {t('retTitleBusy')}
               </>
             ) : error ? (
               <>
                 <AlertCircle className="h-5 w-5 text-danger-ink" />
-                Retranscription Failed
+                {t('retTitleFail')}
               </>
             ) : (
               <>
                 <RefreshCw className="h-5 w-5 text-info-ink" />
-                Retranscribe Meeting
+                {t('retTitleDefault')}
               </>
             )}
           </DialogTitle>
           <DialogDescription>
             {isProcessing
-              ? progress?.message || 'Processing audio...'
+              ? progress?.message || t('dlgProcessingAudio')
               : error
-                ? 'An error occurred during retranscription'
-                : 'Re-process the audio with different language settings'}
+                ? t('retDescFail')
+                : t('retDescDefault')}
           </DialogDescription>
         </DialogHeader>
 
@@ -285,11 +287,11 @@ export function RetranscribeDialog({
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <Globe className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm font-medium">Language</span>
+                <span className="text-sm font-medium">{t('dlgLanguage')}</span>
               </div>
               <Select value={selectedLang} onValueChange={setSelectedLang}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select language" />
+                  <SelectValue placeholder={t('dlgSelectLanguage')} />
                 </SelectTrigger>
                 <SelectContent className="max-h-60">
                   {LANGUAGES.map((lang) => (
@@ -313,11 +315,11 @@ export function RetranscribeDialog({
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <Cpu className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm font-medium">Model</span>
+                <span className="text-sm font-medium">{t('dlgModel')}</span>
               </div>
               <Select value={selectedModelKey} onValueChange={setSelectedModelKey} disabled={loadingModels}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder={loadingModels ? "Loading models..." : "Select model"} />
+                  <SelectValue placeholder={loadingModels ? t('dlgLoadingModels') : t('dlgSelectModel')} />
                 </SelectTrigger>
                 <SelectContent>
                   {availableModels.map((model) => (
@@ -328,7 +330,7 @@ export function RetranscribeDialog({
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">
-                Choose a transcription model
+                {t('retChooseModel')}
               </p>
             </div>
           )}
@@ -364,7 +366,7 @@ export function RetranscribeDialog({
           {!isProcessing && !error && (
             <>
               <Button variant="outline" onClick={() => onOpenChange(false)}>
-                Cancel
+                {t('navCancel')}
               </Button>
               <Button
                 onClick={handleStartRetranscription}
@@ -372,20 +374,20 @@ export function RetranscribeDialog({
                 disabled={!meetingFolderPath}
               >
                 <RefreshCw className="h-4 w-4 mr-2" />
-                Start Retranscription
+                {t('retStartBtn')}
               </Button>
             </>
           )}
           {isProcessing && (
             <Button variant="outline" onClick={handleCancel}>
               <X className="h-4 w-4 mr-2" />
-              Cancel
+              {t('navCancel')}
             </Button>
           )}
           {error && (
             <>
               <Button variant="outline" onClick={() => onOpenChange(false)}>
-                Close
+                {t('tplClose')}
               </Button>
               <Button
                 onClick={() => {
@@ -394,7 +396,7 @@ export function RetranscribeDialog({
                 }}
                 variant="outline"
               >
-                Try Again
+                {t('dlgTryAgain')}
               </Button>
             </>
           )}

@@ -6,6 +6,7 @@ import { TranscriptButtonGroup } from './TranscriptButtonGroup';
 import { PaneDivider } from '@/components/PaneDivider';
 import { useMemo } from 'react';
 import { useSpeakerNames } from '@core/hooks/useSpeakerNames';
+import { useLocale } from '@core/providers/LocaleContext';
 
 interface TranscriptPanelProps {
   transcripts: Transcript[];
@@ -50,6 +51,7 @@ export function TranscriptPanel({
   meetingFolderPath,
   onRefetchTranscripts,
 }: TranscriptPanelProps) {
+  const { t } = useLocale();
   // Convert transcripts to segments if pagination is not used but we want virtualization
   const convertedSegments = useMemo(() => {
     if (usePagination && segments) {
@@ -118,11 +120,11 @@ export function TranscriptPanel({
             htmlFor="summary-context"
             className="mb-1.5 block text-2xs font-semibold uppercase tracking-wider text-ink-faint"
           >
-            Context for the summary
+            {t('txContextLabel')}
           </label>
           <textarea
             id="summary-context"
-            placeholder="Who was in the room, what the meeting was for, anything the model should know."
+            placeholder={t('txContextPlaceholder')}
             className="min-h-[76px] w-full resize-y rounded-md border border-line bg-sunken px-2.5 py-2 text-sm leading-relaxed text-ink transition-colors duration-fast placeholder:text-ink-muted hover:border-line-strong focus:border-brand focus:bg-elevated"
             value={customPrompt}
             onChange={(e) => onPromptChange(e.target.value)}

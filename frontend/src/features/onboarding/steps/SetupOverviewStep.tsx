@@ -3,6 +3,7 @@ import { Info } from 'lucide-react';
 import { Button } from '@ui/button';
 import { OnboardingContainer } from '@features/onboarding/OnboardingContainer';
 import { useOnboarding } from '@core/providers/OnboardingContext';
+import { useLocale } from '@core/providers/LocaleContext';
 import {
   Tooltip,
   TooltipContent,
@@ -12,6 +13,7 @@ import {
 
 export function SetupOverviewStep() {
   const { goNext } = useOnboarding();
+  const { t } = useLocale();
   const [isMac, setIsMac] = useState(false);
 
   useEffect(() => {
@@ -30,12 +32,12 @@ export function SetupOverviewStep() {
     {
       number: 1,
       type: 'transcription',
-      title: 'Download Transcription Engine',
+      title: t('onbStep1Title'),
     },
     {
       number: 2,
       type: 'summarization',
-      title: 'Download Summarization Engine',
+      title: t('onbStep2Title'),
     },
   ];
 
@@ -45,8 +47,8 @@ export function SetupOverviewStep() {
 
   return (
     <OnboardingContainer
-      title="Setup Overview"
-      description="Noteflow requires that you download the Transcription & Summarization AI models for the software to work."
+      title={t('onbOverviewTitle')}
+      description={t('onbOverviewDesc')}
       step={2}
       totalSteps={isMac ? 4 : 3}
     >
@@ -62,7 +64,7 @@ export function SetupOverviewStep() {
                 >
                   <div className="flex-1 ml-1">
                     <h3 className="font-medium text-ink flex items-center gap-2">
-                        Step {step.number} :  {step.title}
+                        {step.title}
 
                         {step.type === "summarization" && (
                             <TooltipProvider>
@@ -73,8 +75,7 @@ export function SetupOverviewStep() {
                                 </button>
                                 </TooltipTrigger>
                                 <TooltipContent className="max-w-xs text-sm">
-                                You can also select external AI providers like OpenAI, Claude, or
-                                Ollama for summary generation in settings.
+                                {t('onbProviderTip')}
                                 </TooltipContent>
                             </Tooltip>
                             </TooltipProvider>
@@ -94,7 +95,7 @@ export function SetupOverviewStep() {
             onClick={handleContinue}
             className="w-full h-11 bg-ink hover:bg-ink/90 text-canvas"
           >
-            Let's Go
+            {t('onbLetsGo')}
           </Button>
           <div className="text-center">
             <a
@@ -103,7 +104,7 @@ export function SetupOverviewStep() {
               rel="noopener noreferrer"
               className="text-xs text-ink-muted hover:underline"
             >
-              Report issues on GitHub
+              {t('onbReportIssue')}
             </a>
           </div>
         </div>

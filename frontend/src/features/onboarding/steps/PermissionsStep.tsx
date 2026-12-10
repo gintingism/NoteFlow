@@ -5,8 +5,10 @@ import { Button } from '@ui/button';
 import { OnboardingContainer } from '@features/onboarding/OnboardingContainer';
 import { PermissionRow } from '@features/onboarding/shared';
 import { useOnboarding } from '@core/providers/OnboardingContext';
+import { useLocale } from '@core/providers/LocaleContext';
 
 export function PermissionsStep() {
+  const { t } = useLocale();
   const { setPermissionStatus, setPermissionsSkipped, permissions, completeOnboarding } = useOnboarding();
   const [isPending, setIsPending] = useState(false);
 
@@ -113,8 +115,8 @@ export function PermissionsStep() {
 
   return (
     <OnboardingContainer
-      title="Grant Permissions"
-      description="Noteflow needs access to your microphone and system audio to record meetings"
+      title={t('onbPermTitle')}
+      description={t('onbPermDesc')}
       step={4}
       hideProgress={true}
       showNavigation={allPermissionsGranted}
@@ -126,8 +128,8 @@ export function PermissionsStep() {
           {/* Microphone */}
           <PermissionRow
             icon={<Mic className="w-5 h-5" />}
-            title="Microphone"
-            description="Required to capture your voice during meetings"
+            title={t('devMicrophone')}
+            description={t('onbPermMicDesc')}
             status={permissions.microphone}
             isPending={isPending}
             onAction={handleMicrophoneAction}
@@ -136,8 +138,8 @@ export function PermissionsStep() {
           {/* System Audio */}
           <PermissionRow
             icon={<Volume2 className="w-5 h-5" />}
-            title="System Audio"
-            description="Click Enable to grant Audio Capture permission"
+            title={t('devSystemAudio')}
+            description={t('onbPermSysDesc')}
             status={permissions.systemAudio}
             isPending={isPending}
             onAction={handleSystemAudioAction}
@@ -147,19 +149,19 @@ export function PermissionsStep() {
         {/* Action Buttons */}
         <div className="flex flex-col gap-3 pt-4">
           <Button onClick={handleFinish} disabled={!allPermissionsGranted} className="w-full h-11">
-            Finish Setup
+            {t('onbPermFinish')}
           </Button>
 
           <button
             onClick={handleSkip}
             className="text-sm text-ink-muted hover:text-ink transition-colors"
           >
-            I'll do this later
+            {t('onbPermLater')}
           </button>
 
           {!allPermissionsGranted && (
             <p className="text-xs text-center text-muted-foreground">
-              Recording won't work without permissions. You can grant them later in settings.
+              {t('onbPermHint')}
             </p>
           )}
         </div>

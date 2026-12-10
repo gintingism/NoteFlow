@@ -3,6 +3,7 @@ import { Switch } from '@ui/switch';
 import { FolderOpen } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { DeviceSelection, SelectedDevices } from '@/components/DeviceSelection';
+import { useLocale } from '@core/providers/LocaleContext';
 import { toast } from 'sonner';
 
 export interface RecordingPreferences {
@@ -18,6 +19,7 @@ interface RecordingSettingsProps {
 }
 
 export function RecordingSettings({ onSave }: RecordingSettingsProps) {
+  const { t } = useLocale();
   const [preferences, setPreferences] = useState<RecordingPreferences>({
     save_folder: '',
     auto_save: true,
@@ -141,18 +143,18 @@ export function RecordingSettings({ onSave }: RecordingSettingsProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-semibold mb-4">Recording Settings</h3>
+        <h3 className="text-lg font-semibold mb-4">{t('recSettingsTitle')}</h3>
         <p className="text-sm text-ink-muted mb-6">
-          Configure how your audio recordings are saved during meetings.
+          {t('recSettingsDesc')}
         </p>
       </div>
 
       {/* Auto Save Toggle */}
       <div className="flex items-center justify-between p-4 border rounded-lg">
         <div className="flex-1">
-          <div className="font-medium">Save Audio Recordings</div>
+          <div className="font-medium">{t('recAutoSaveTitle')}</div>
           <div className="text-sm text-ink-muted">
-            Automatically save audio files when recording stops
+            {t('recAutoSaveDesc')}
           </div>
         </div>
         <Switch
@@ -166,25 +168,25 @@ export function RecordingSettings({ onSave }: RecordingSettingsProps) {
       {preferences.auto_save && (
         <div className="space-y-4">
           <div className="p-4 border rounded-lg bg-sunken">
-            <div className="font-medium mb-2">Save Location</div>
+            <div className="font-medium mb-2">{t('recSaveLocation')}</div>
             <div className="text-sm text-ink-muted mb-3 break-all">
-              {preferences.save_folder || 'Default folder'}
+              {preferences.save_folder || t('recDefaultFolder')}
             </div>
             <button
               onClick={handleOpenFolder}
               className="flex items-center gap-2 px-3 py-2 text-sm border border-line rounded-md hover:bg-sunken transition-colors"
             >
               <FolderOpen className="w-4 h-4" />
-              Open Folder
+              {t('openFolder')}
             </button>
           </div>
 
           <div className="p-4 border rounded-lg bg-info-soft">
             <div className="text-sm text-info-ink">
-              <strong>File Format:</strong> {preferences.file_format.toUpperCase()} files
+              <strong>{t('recFileFormat')}</strong> {preferences.file_format.toUpperCase()}
             </div>
             <div className="text-xs text-info-ink mt-1">
-              Recordings are saved with timestamp: recording_YYYYMMDD_HHMMSS.{preferences.file_format}
+              {t('recFileFormatDesc')} recording_YYYYMMDD_HHMMSS.{preferences.file_format}
             </div>
           </div>
         </div>
@@ -194,7 +196,7 @@ export function RecordingSettings({ onSave }: RecordingSettingsProps) {
       {!preferences.auto_save && (
         <div className="p-4 border rounded-lg bg-warn-soft">
           <div className="text-sm text-warn-ink">
-            Audio recording is disabled. Enable "Save Audio Recordings" to automatically save your meeting audio.
+            {t('recDisabledWarning')}
           </div>
         </div>
       )}
@@ -202,9 +204,9 @@ export function RecordingSettings({ onSave }: RecordingSettingsProps) {
       {/* Recording Notification Toggle */}
       <div className="flex items-center justify-between p-4 border rounded-lg">
         <div className="flex-1">
-          <div className="font-medium">Recording Start Notification</div>
+          <div className="font-medium">{t('recStartNotifTitle')}</div>
           <div className="text-sm text-ink-muted">
-            Show reminder to inform participants when recording starts
+            {t('recStartNotifDesc')}
           </div>
         </div>
         <Switch
@@ -216,9 +218,9 @@ export function RecordingSettings({ onSave }: RecordingSettingsProps) {
       {/* Device Preferences */}
       <div className="space-y-4">
         <div className="border-t pt-6">
-          <h4 className="text-base font-medium text-ink mb-4">Default Audio Devices</h4>
+          <h4 className="text-base font-medium text-ink mb-4">{t('recDefaultDevicesTitle')}</h4>
           <p className="text-sm text-ink-muted mb-4">
-            Set your preferred microphone and system audio devices for recording. These will be automatically selected when starting new recordings.
+            {t('recDefaultDevicesDesc')}
           </p>
 
           <div className="border rounded-lg p-4 bg-sunken">

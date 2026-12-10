@@ -6,6 +6,7 @@ import { AudioLevelMeter, CompactAudioLevelMeter } from './AudioLevelMeter';
 import { AudioBackendSelector } from './AudioBackendSelector';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/select';
 import { Label } from '@ui/label';
+import { useLocale } from '@core/providers/LocaleContext';
 
 export interface AudioDevice {
   name: string;
@@ -37,6 +38,7 @@ interface DeviceSelectionProps {
 }
 
 export function DeviceSelection({ selectedDevices, onDeviceChange, disabled = false }: DeviceSelectionProps) {
+  const { t } = useLocale();
   const [devices, setDevices] = useState<AudioDevice[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -250,7 +252,7 @@ export function DeviceSelection({ selectedDevices, onDeviceChange, disabled = fa
           <div className="flex items-center gap-2">
             <Mic className="h-4 w-4 text-ink-muted" />
             <Label htmlFor="mic-selection" className="text-sm font-medium text-ink">
-              Microphone
+              {t('devMicrophone')}
             </Label>
           </div>
           <Select
@@ -259,10 +261,10 @@ export function DeviceSelection({ selectedDevices, onDeviceChange, disabled = fa
             disabled={disabled}
           >
             <SelectTrigger id="mic-selection" className="w-full">
-              <SelectValue placeholder="Select Microphone" />
+              <SelectValue placeholder={t('devSelectMicrophone')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="default">Default Microphone</SelectItem>
+              <SelectItem value="default">{t('devDefaultMicrophone')}</SelectItem>
               {inputDevices.map((device) => (
                 <SelectItem
                   key={device.name}
@@ -274,7 +276,7 @@ export function DeviceSelection({ selectedDevices, onDeviceChange, disabled = fa
             </SelectContent>
           </Select>
           {inputDevices.length === 0 && (
-            <p className="text-xs text-ink-muted">No microphone devices found</p>
+            <p className="text-xs text-ink-muted">{t('devNoMicFound')}</p>
           )}
 
           {/* Audio Level Meters for Input Devices */}
@@ -318,7 +320,7 @@ export function DeviceSelection({ selectedDevices, onDeviceChange, disabled = fa
           <div className="flex items-center gap-2">
             <Speaker className="h-4 w-4 text-ink-muted" />
             <Label htmlFor="system-selection" className="text-sm font-medium text-ink">
-              System Audio
+              {t('devSystemAudio')}
             </Label>
           </div>
 
@@ -328,10 +330,10 @@ export function DeviceSelection({ selectedDevices, onDeviceChange, disabled = fa
             disabled={disabled}
           >
             <SelectTrigger id="system-selection" className="w-full">
-              <SelectValue placeholder="Select System Audio" />
+              <SelectValue placeholder={t('devSelectSystemAudio')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="default">Default System Audio</SelectItem>
+              <SelectItem value="default">{t('devDefaultSystemAudio')}</SelectItem>
               {outputDevices.map((device) => (
                 <SelectItem
                   key={device.name}
@@ -344,7 +346,7 @@ export function DeviceSelection({ selectedDevices, onDeviceChange, disabled = fa
           </Select>
 
           {outputDevices.length === 0 && (
-            <p className="text-xs text-ink-muted">No system audio devices found</p>
+            <p className="text-xs text-ink-muted">{t('devNoSystemFound')}</p>
           )}
 
           {/* Backend Selection - available on all platforms */}
