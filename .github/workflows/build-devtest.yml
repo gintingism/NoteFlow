@@ -333,10 +333,9 @@ jobs:
             echo "Windows build with Vulkan GPU acceleration"
           fi
 
-          # Linux: Use OpenBLAS for optimized CPU performance
+          # Linux: Uses tinyBLAS CPU backend by default (transcribe.cpp has no openblas feature)
           if [[ "${{ matrix.platform }}" == *"ubuntu"* ]]; then
-            FEATURES="--features openblas"
-            echo "Linux build with OpenBLAS CPU optimization"
+            echo "Linux build with default tinyBLAS CPU backend"
           fi
 
           # macOS: Uses Metal by default, no additional features needed

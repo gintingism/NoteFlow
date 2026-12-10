@@ -2,6 +2,8 @@ use anyhow::Result;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use log::error;
 
+#[cfg(not(target_os = "windows"))]
+use super::configuration::{device_name, DeviceType};
 use super::configuration::AudioDevice;
 use super::platform;
 
