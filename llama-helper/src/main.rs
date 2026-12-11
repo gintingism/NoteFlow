@@ -239,13 +239,21 @@ fn detect_nvidia_vram() -> Option<f32> {
 #[cfg(target_os = "windows")]
 fn detect_windows_gpu_vram() -> Option<f32> {
     use std::os::windows::process::CommandExt;
+    let ps = r#"
+$best = 0
+Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\*' -Name 'HardwareInformation.qwMemorySize' -ErrorAction SilentlyContinue | ForEach-Object {
+    $raw = $_.'HardwareInformation.qwMemorySize'
+    $b = if ($raw -is [byte[]] -and $raw.Length -ge 8) { [System.BitConverter]::ToUInt64($raw, 0) } elseif ($raw) { [uint64]@($raw)[0] } else { 0 }
+    if ($b -gt $best) { $best = $b }
+}
+if ($best -eq 0) {
+    $best = (Get-CimInstance Win32_VideoController | Where-Object { $_.AdapterRAM -gt 0 } | Sort-Object AdapterRAM -Descending | Select-Object -First 1).AdapterRAM
+}
+if ($best -gt 0) { $best }
+"#;
     let output = std::process::Command::new("powershell")
         .creation_flags(0x08000000)
-        .args([
-            "-NoProfile",
-            "-Command",
-            "(Get-CimInstance Win32_VideoController | Where-Object { $_.AdapterRAM -gt 0 } | Sort-Object AdapterRAM -Descending | Select-Object -First 1).AdapterRAM",
-        ])
+        .args(["-NoProfile", "-Command", ps])
         .output()
         .ok()?;
     if !output.status.success() {
@@ -253,10 +261,8 @@ fn detect_windows_gpu_vram() -> Option<f32> {
     }
     let bytes: u64 = String::from_utf8(output.stdout).ok()?.trim().parse().ok()?;
     let gb = bytes as f32 / (1024.0 * 1024.0 * 1024.0);
-    // Win32_VideoController AdapterRAM is a 32-bit field (caps at ~4 GB on 8-24 GB cards),
-    // so only use it as a floor when NVIDIA SMI is unavailable.
-    if gb >= 1.0 {
-        Some(gb.max(4.0))
+    if gb >= 0.5 {
+        Some(gb)
     } else {
         None
     }
@@ -298,10 +304,35 @@ fn detect_metal_vram() -> Option<f32> {
     None
 }
 
+/// Calculate safe GPU layer count from model size (GB), VRAM (GB), and context size.
+fn estimate_gpu_layers_from_size(file_size_gb: f32, vram_gb: f32, context_size: u32) -> u32 {
+    if file_size_gb <= 0.0 {
+        return 0;
+    }
+
+    // Heuristic: Estimate KV cache size
+    let kv_per_1k_gb = if file_size_gb > 2.5 { 0.25 } else { 0.12 };
+    let total_kv_gb = (context_size as f32 / 1000.0) * kv_per_1k_gb;
+
+    // Safety buffer (500MB) for OS/Display
+    let safe_vram = vram_gb - 0.5;
+    if safe_vram <= 0.0 {
+        return 0;
+    }
+
+    // If weights + KV fit in safe VRAM, ask llama.cpp to offload all layers (clamped internally).
+    if file_size_gb + total_kv_gb <= safe_vram {
+        return 999;
+    }
+
+    let model_layers: u32 = if file_size_gb > 2.5 { 36 } else { 28 };
+    let total_per_layer = (file_size_gb + total_kv_gb) / model_layers as f32;
+    ((safe_vram / total_per_layer).floor() as u32).min(model_layers)
+}
+
 /// Calculate safe GPU layer count based on VRAM, model file size, and context size
 fn calculate_gpu_layers(
     model_path: &PathBuf,
-    model_layers: u32,
     vram_gb: f32,
     context_size: u32,
 ) -> u32 {
@@ -314,57 +345,11 @@ fn calculate_gpu_layers(
         return 0;
     }
 
-    // Heuristic: Estimate KV cache size
-    // 7B models (approx > 2.5GB) usually have 4096 hidden dim -> ~256MB per 1k context
-    // 1B models (approx < 2.5GB) usually have 2048 hidden dim -> ~128MB per 1k context
-    let kv_per_1k_gb = if file_size_gb > 2.5 { 0.25 } else { 0.12 };
-    let total_kv_gb = (context_size as f32 / 1000.0) * kv_per_1k_gb;
-
-    // Safety buffer (500MB) for OS/Display
-    let safe_vram = vram_gb - 0.5;
-
-    // For debugging
-    eprintln!("📊 VRAM Analysis:");
-    eprintln!("   • Available: {:.2} GB", vram_gb);
-    eprintln!("   • Safe Limit: {:.2} GB", safe_vram);
-    eprintln!("   • Model Weights: {:.2} GB", file_size_gb);
+    let layers = estimate_gpu_layers_from_size(file_size_gb, vram_gb, context_size);
     eprintln!(
-        "   • KV Cache ({} ctx): {:.2} GB",
-        context_size, total_kv_gb
+        "📊 VRAM Analysis: available {:.2} GB, weights {:.2} GB, ctx {} -> n_gpu_layers={}",
+        vram_gb, file_size_gb, context_size, layers
     );
-
-    if safe_vram <= 0.0 {
-        eprintln!("⚠️ No safe VRAM available, using CPU only");
-        return 0;
-    }
-
-    // Calculate cost per layer
-    let weight_per_layer = file_size_gb / model_layers as f32;
-    let kv_per_layer = total_kv_gb / model_layers as f32;
-    let total_per_layer = weight_per_layer + kv_per_layer;
-
-    // Calculate how many layers fit
-    let safe_layers = (safe_vram / total_per_layer).floor() as u32;
-    let layers = safe_layers.min(model_layers);
-
-    eprintln!(
-        "   • Cost per layer: {:.2} MB (Weights) + {:.2} MB (KV) = {:.2} MB",
-        weight_per_layer * 1024.0,
-        kv_per_layer * 1024.0,
-        total_per_layer * 1024.0
-    );
-
-    if layers < model_layers {
-        eprintln!(
-            "⚠️ Memory constrained. Offloading {}/{} layers ({:.1}%)",
-            layers,
-            model_layers,
-            (layers as f32 / model_layers as f32) * 100.0
-        );
-    } else {
-        eprintln!("✅ Full offload possible ({} layers)", layers);
-    }
-
     layers
 }
 
@@ -376,13 +361,7 @@ fn get_default_gpu_layers(model_path: &PathBuf, context_size: u32) -> u32 {
     }
 
     let vram = detect_vram_gb();
-    let file_size_gb = std::fs::metadata(model_path)
-        .map(|m| m.len() as f32 / 1024.0 / 1024.0 / 1024.0)
-        .unwrap_or(0.0);
-
-    let estimated_layers = if file_size_gb > 2.5 { 33 } else { 28 };
-
-    calculate_gpu_layers(model_path, estimated_layers, vram, context_size)
+    calculate_gpu_layers(model_path, vram, context_size)
 }
 
 // ============================================================================
@@ -457,12 +436,26 @@ impl ModelState {
         // Detect GPU layers
         let gpu_layers = get_default_gpu_layers(&model_path, context_size);
 
-        // Configure model parameters with GPU offload
+        // Configure model parameters with GPU offload and automatic CPU fallback
         let model_params = LlamaModelParams::default().with_n_gpu_layers(gpu_layers);
         let model_params = pin!(model_params);
 
-        let model = LlamaModel::load_from_file(&self.backend, model_path.clone(), &model_params)
-            .with_context(|| format!("unable to load model at {:?}", model_path))?;
+        let model = match LlamaModel::load_from_file(&self.backend, model_path.clone(), &model_params) {
+            Ok(m) => m,
+            Err(err) if gpu_layers > 0 => {
+                eprintln!(
+                    "⚠️ GPU model load failed (n_gpu_layers={}): {}; retrying on CPU",
+                    gpu_layers, err
+                );
+                let cpu_params = pin!(LlamaModelParams::default().with_n_gpu_layers(0));
+                LlamaModel::load_from_file(&self.backend, model_path.clone(), &cpu_params)
+                    .with_context(|| format!("unable to load model at {:?}", model_path))?
+            }
+            Err(err) => {
+                return Err(err)
+                    .with_context(|| format!("unable to load model at {:?}", model_path));
+            }
+        };
 
         // Drop the old projector before the model it points into.
         self.mtmd = None;
@@ -506,8 +499,19 @@ impl ModelState {
         let path_str = path
             .to_str()
             .with_context(|| format!("projector path is not valid UTF-8: {:?}", path))?;
-        let mtmd = MtmdContext::init_from_file(path_str, model, &params)
-            .map_err(|e| anyhow!("failed to load projector at {:?}: {e}", path))?;
+        let mtmd = match MtmdContext::init_from_file(path_str, model, &params) {
+            Ok(ctx) => ctx,
+            Err(err) if params.use_gpu => {
+                eprintln!("⚠️ GPU projector load failed: {err}; retrying on CPU");
+                let cpu_params = MtmdContextParams {
+                    use_gpu: false,
+                    ..params
+                };
+                MtmdContext::init_from_file(path_str, model, &cpu_params)
+                    .map_err(|e| anyhow!("failed to load projector at {:?}: {e}", path))?
+            }
+            Err(err) => return Err(anyhow!("failed to load projector at {:?}: {err}", path)),
+        };
 
         eprintln!(
             "✅ Projector loaded (audio: {}, vision: {}, sample rate: {:?})",
@@ -1101,5 +1105,12 @@ mod tests {
         assert_eq!(sampling.repeat_penalty, 1.05);
         assert_eq!(sampling.penalty_last_n, 256);
         assert!(sampling.uses_penalties());
+    }
+
+    #[test]
+    fn gpu_layer_estimator_handles_full_and_small_vram() {
+        assert_eq!(estimate_gpu_layers_from_size(1.5, 8.0, 4096), 999);
+        assert_eq!(estimate_gpu_layers_from_size(3.0, 2.0, 4096), 13);
+        assert_eq!(estimate_gpu_layers_from_size(1.5, 0.5, 4096), 0);
     }
 }
