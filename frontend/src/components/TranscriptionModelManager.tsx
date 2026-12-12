@@ -17,7 +17,6 @@ import {
   corruptedSizeMb,
   downloadProgress,
   formatFileSize,
-  getModelIcon,
   getModelLabel,
   getModelUseTag,
   isDownloading,

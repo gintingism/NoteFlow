@@ -87,7 +87,7 @@
             "app",
             "dmg"
         ],
-        "createUpdaterArtifacts": false,
+        "createUpdaterArtifacts": true,
         "icon": [
             "icons/icon.png",
             "icons/icon.icns",
@@ -111,7 +111,7 @@
     },
     "plugins": {
         "updater": {
-            "pubkey": "",
+            "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI4MjYxQTUyMkE2NTE1RUIKUldUckZXVXFVaG9tS0lBcWEvc05IRU1RQ2FHMmMyOHY3QVprODZtQ2pvNjN3VUN0MWcxdGp4cEoK",
             "endpoints": [
                 "https://github.com/gintingism/NoteFlow/releases/latest/download/latest.json"
             ]

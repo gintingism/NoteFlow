@@ -170,17 +170,6 @@ export function sortModels<T extends SortableModel>(models: T[], sort: ModelSort
   return [...models].sort(compare[sort]);
 }
 
-export function getModelIcon(accuracy: ModelAccuracy): string {
-  switch (accuracy) {
-    case 'High':
-      return '🎯';
-    case 'Good':
-      return '✨';
-    default:
-      return '⚡';
-  }
-}
-
 export function getStatusColor(status: ModelStatus): string {
   if (status === 'Available') return 'text-brand';
   if (status === 'Missing') return 'text-ink-faint';
