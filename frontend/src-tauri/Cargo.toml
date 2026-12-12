@@ -1,6 +1,6 @@
 [package]
 name = "noteflow"
-version = "1.4.1"
+version = "1.4.2"
 description = "NoteFlow: Lightweight, local-first AI meeting recorder and speech transcription app"
 authors = ["Bonifasius Toto Neguisa Ginting <gintingism>"]
 license = "GPL-3.0-or-later"
