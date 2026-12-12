@@ -228,44 +228,26 @@ impl HardwareProfile {
                     }
                 }
 
-                // Prefer nvidia-smi for exact NVIDIA RTX/GTX adapter name
-                let mut nvsmi = std::process::Command::new("nvidia-smi");
-                nvsmi.args(["--query-gpu=name", "--format=csv,noheader"]);
+                // Native Win32 DXGI on Windows (<1 ms, zero child processes; works for NVIDIA, AMD, Intel)
                 #[cfg(target_os = "windows")]
                 {
-                    use std::os::windows::process::CommandExt;
-                    nvsmi.creation_flags(0x08000000);
-                }
-                if let Ok(out) = nvsmi.output() {
-                    if out.status.success() {
-                        if let Ok(s) = String::from_utf8(out.stdout) {
-                            if let Some(first) = s.lines().next().map(str::trim) {
-                                if !first.is_empty() {
-                                    return first.to_string();
-                                }
-                            }
-                        }
+                    if let Some(name) = Self::detect_windows_gpu_name_dxgi() {
+                        return name;
                     }
                 }
 
-                // Windows fallback for AMD Radeon RX / Intel Arc / integrated GPUs
-                #[cfg(target_os = "windows")]
+                // Linux / fallback: nvidia-smi for NVIDIA adapter name
+                #[cfg(not(target_os = "windows"))]
                 {
-                    use std::os::windows::process::CommandExt;
-                    if let Ok(out) = std::process::Command::new("powershell")
-                        .creation_flags(0x08000000)
-                        .args([
-                            "-NoProfile",
-                            "-Command",
-                            "(Get-CimInstance Win32_VideoController | Sort-Object AdapterRAM -Descending | Select-Object -First 1).Name",
-                        ])
-                        .output()
-                    {
+                    let mut nvsmi = std::process::Command::new("nvidia-smi");
+                    nvsmi.args(["--query-gpu=name", "--format=csv,noheader"]);
+                    if let Ok(out) = nvsmi.output() {
                         if out.status.success() {
                             if let Ok(s) = String::from_utf8(out.stdout) {
-                                let name = s.trim();
-                                if !name.is_empty() {
-                                    return name.to_string();
+                                if let Some(first) = s.lines().next().map(str::trim) {
+                                    if !first.is_empty() {
+                                        return first.to_string();
+                                    }
                                 }
                             }
                         }
@@ -275,6 +257,44 @@ impl HardwareProfile {
                 "CPU Only".to_string()
             })
             .clone()
+    }
+
+    #[cfg(target_os = "windows")]
+    fn detect_windows_gpu_name_dxgi() -> Option<String> {
+        use windows::Win32::Graphics::Dxgi::{
+            CreateDXGIFactory1, DXGI_ADAPTER_FLAG_SOFTWARE, IDXGIFactory1,
+        };
+
+        let factory: IDXGIFactory1 = unsafe { CreateDXGIFactory1().ok()? };
+        let mut best: Option<(usize, String)> = None;
+        let mut idx = 0u32;
+
+        while let Ok(adapter) = unsafe { factory.EnumAdapters1(idx) } {
+            idx += 1;
+            let Ok(desc) = (unsafe { adapter.GetDesc1() }) else {
+                continue;
+            };
+            if (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32) != 0 {
+                continue;
+            }
+            let len = desc
+                .Description
+                .iter()
+                .position(|&c| c == 0)
+                .unwrap_or(desc.Description.len());
+            let name = String::from_utf16_lossy(&desc.Description[..len])
+                .trim()
+                .to_string();
+            if name.is_empty() {
+                continue;
+            }
+            let vram = desc.DedicatedVideoMemory;
+            if best.as_ref().map_or(true, |(best_vram, _)| vram > *best_vram) {
+                best = Some((vram, name));
+            }
+        }
+
+        best.map(|(_, name)| name)
     }
 
     fn has_vulkan_support() -> bool {

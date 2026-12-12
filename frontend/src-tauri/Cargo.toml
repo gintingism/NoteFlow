@@ -161,8 +161,10 @@ transcribe-cpp = { git = "https://github.com/handy-computer/transcribe.cpp", rev
 futures-channel = "0.3.31"
 windows = { version = "0.61", features = [
     "Win32_Foundation",
+    "Win32_Graphics_Dxgi",
     "Win32_Media_Audio",
     "Win32_System_Com",
+    "Win32_System_Diagnostics_ToolHelp",
     "Win32_System_SystemInformation",
 ] }
 windows-core = "0.61"

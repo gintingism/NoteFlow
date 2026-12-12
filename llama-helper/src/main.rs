@@ -238,29 +238,28 @@ fn detect_nvidia_vram() -> Option<f32> {
 
 #[cfg(target_os = "windows")]
 fn detect_windows_gpu_vram() -> Option<f32> {
-    use std::os::windows::process::CommandExt;
-    let ps = r#"
-$best = 0
-Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\*' -Name 'HardwareInformation.qwMemorySize' -ErrorAction SilentlyContinue | ForEach-Object {
-    $raw = $_.'HardwareInformation.qwMemorySize'
-    $b = if ($raw -is [byte[]] -and $raw.Length -ge 8) { [System.BitConverter]::ToUInt64($raw, 0) } elseif ($raw) { [uint64]@($raw)[0] } else { 0 }
-    if ($b -gt $best) { $best = $b }
-}
-if ($best -eq 0) {
-    $best = (Get-CimInstance Win32_VideoController | Where-Object { $_.AdapterRAM -gt 0 } | Sort-Object AdapterRAM -Descending | Select-Object -First 1).AdapterRAM
-}
-if ($best -gt 0) { $best }
-"#;
-    let output = std::process::Command::new("powershell")
-        .creation_flags(0x08000000)
-        .args(["-NoProfile", "-Command", ps])
-        .output()
-        .ok()?;
-    if !output.status.success() {
-        return None;
+    use windows::Win32::Graphics::Dxgi::{
+        CreateDXGIFactory1, DXGI_ADAPTER_FLAG_SOFTWARE, IDXGIFactory1,
+    };
+
+    let factory: IDXGIFactory1 = unsafe { CreateDXGIFactory1().ok()? };
+    let mut max_bytes: usize = 0;
+    let mut idx = 0u32;
+
+    while let Ok(adapter) = unsafe { factory.EnumAdapters1(idx) } {
+        idx += 1;
+        let Ok(desc) = (unsafe { adapter.GetDesc1() }) else {
+            continue;
+        };
+        if (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32) != 0 {
+            continue;
+        }
+        if desc.DedicatedVideoMemory > max_bytes {
+            max_bytes = desc.DedicatedVideoMemory;
+        }
     }
-    let bytes: u64 = String::from_utf8(output.stdout).ok()?.trim().parse().ok()?;
-    let gb = bytes as f32 / (1024.0 * 1024.0 * 1024.0);
+
+    let gb = max_bytes as f32 / (1024.0 * 1024.0 * 1024.0);
     if gb >= 0.5 {
         Some(gb)
     } else {

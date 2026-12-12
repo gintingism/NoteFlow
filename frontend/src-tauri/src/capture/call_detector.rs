@@ -80,16 +80,40 @@ fn process_listing() -> String {
 
 #[cfg(target_os = "windows")]
 fn process_listing() -> String {
-    use std::os::windows::process::CommandExt;
-    // Without this, every poll flashes a console window in the user's face.
-    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    use windows::Win32::Foundation::CloseHandle;
+    use windows::Win32::System::Diagnostics::ToolHelp::{
+        CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W,
+        TH32CS_SNAPPROCESS,
+    };
 
-    std::process::Command::new("tasklist")
-        .args(["/NH", "/FO", "CSV"])
-        .creation_flags(CREATE_NO_WINDOW)
-        .output()
-        .map(|out| String::from_utf8_lossy(&out.stdout).into_owned())
-        .unwrap_or_default()
+    let mut out = String::new();
+    unsafe {
+        let Ok(snapshot) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else {
+            return out;
+        };
+        let mut entry = PROCESSENTRY32W {
+            dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32,
+            ..Default::default()
+        };
+        if Process32FirstW(snapshot, &mut entry).is_ok() {
+            loop {
+                let len = entry
+                    .szExeFile
+                    .iter()
+                    .position(|&c| c == 0)
+                    .unwrap_or(entry.szExeFile.len());
+                if len > 0 {
+                    out.push_str(&String::from_utf16_lossy(&entry.szExeFile[..len]));
+                    out.push('\n');
+                }
+                if Process32NextW(snapshot, &mut entry).is_err() {
+                    break;
+                }
+            }
+        }
+        let _ = CloseHandle(snapshot);
+    }
+    out
 }
 
 /// Display names of meeting apps present in a `ps` / `tasklist` listing.
