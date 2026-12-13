@@ -12,6 +12,14 @@ pub fn format_timestamp(seconds: f64) -> String {
 pub async fn open_system_settings(preference_pane: String) -> Result<(), String> {
     use std::process::Command;
 
+    if preference_pane.is_empty()
+        || !preference_pane
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.'))
+    {
+        return Err("Invalid preference pane identifier".to_string());
+    }
+
     // Construct the URL for System Settings
     let url = format!("x-apple.systempreferences:com.apple.preference.security?{}", preference_pane);
 

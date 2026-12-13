@@ -118,31 +118,56 @@ pub async fn search_hf_summary_models(query: &str, limit: usize) -> Result<Vec<H
     Ok(items)
 }
 
+/// Validate a Hugging Face `owner/repo` identifier against path/query injection.
+fn validate_repo_id(repo_id: &str) -> Result<&str> {
+    let trimmed = repo_id.trim();
+    let mut parts = trimmed.split('/');
+    let (Some(owner), Some(repo), None) = (parts.next(), parts.next(), parts.next()) else {
+        return Err(anyhow!("Invalid Hugging Face repository ID: '{}'", repo_id));
+    };
+    let valid_part = |s: &str| {
+        !s.is_empty()
+            && s != "."
+            && s != ".."
+            && s.chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+    };
+    if !valid_part(owner) || !valid_part(repo) {
+        return Err(anyhow!("Invalid Hugging Face repository ID: '{}'", repo_id));
+    }
+    Ok(trimmed)
+}
+
 /// List files in a Hugging Face repository, filtering for GGUF and audio model files.
 pub async fn get_hf_repo_files(repo_id: &str) -> Result<Vec<HfFileItem>> {
+    let safe_repo_id = validate_repo_id(repo_id)?;
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(15))
         .user_agent(USER_AGENT)
         .build()?;
 
-    let url = format!("{}/models/{}/tree/main", HF_API_BASE, repo_id.trim());
+    let url = format!("{}/models/{}/tree/main", HF_API_BASE, safe_repo_id);
     info!("Fetching Hugging Face repo tree: {}", url);
 
     let resp = client.get(&url).send().await?;
     if !resp.status().is_success() {
         return Err(anyhow!(
             "Failed to fetch files for repository '{}': HTTP {}",
-            repo_id,
+            safe_repo_id,
             resp.status()
         ));
     }
 
     let all_files: Vec<HfFileItem> = resp.json().await?;
-    // Filter to only include .gguf (or .bin) files
+    // Filter to only include safe top-level .gguf (or .bin) files
     let filtered = all_files
         .into_iter()
         .filter(|f| {
-            f.r#type == "file" && (f.path.ends_with(".gguf") || f.path.ends_with(".bin"))
+            f.r#type == "file"
+                && !f.path.contains('/')
+                && !f.path.contains('\\')
+                && !f.path.contains("..")
+                && (f.path.ends_with(".gguf") || f.path.ends_with(".bin"))
         })
         .collect();
 

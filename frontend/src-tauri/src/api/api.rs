@@ -828,10 +828,10 @@ pub async fn open_meeting_folder<R: Runtime>(
             if let Some(folder_path) = m.folder_path {
                 log_info!("Opening meeting folder: {}", folder_path);
 
-                // Verify folder exists
+                // Verify folder exists and is a directory (never execute a file path)
                 let path = std::path::Path::new(&folder_path);
-                if !path.exists() {
-                    log_warn!("Folder path does not exist: {}", folder_path);
+                if !path.is_dir() {
+                    log_warn!("Folder path does not exist or is not a directory: {}", folder_path);
                     return Err(format!("Recording folder not found: {}", folder_path));
                 }
 
@@ -949,14 +949,32 @@ pub async fn debug_backend_connection<R: Runtime>(app: AppHandle<R>) -> Result<S
 pub async fn open_external_url(url: String) -> Result<(), String> {
     use std::process::Command;
 
-    let result = if cfg!(target_os = "windows") {
-        Command::new("cmd").args(&["/C", "start", &url]).output()
-    } else if cfg!(target_os = "macos") {
-        Command::new("open").arg(&url).output()
-    } else {
-        // Linux and other Unix-like systems
-        Command::new("xdg-open").arg(&url).output()
+    let parsed = reqwest::Url::parse(url.trim())
+        .map_err(|_| "Invalid URL format".to_string())?;
+    if !matches!(parsed.scheme(), "http" | "https") {
+        return Err(format!("Unsupported URL scheme: {}", parsed.scheme()));
+    }
+    let safe_url = parsed.as_str();
+    if safe_url.chars().any(|c| c.is_control()) {
+        return Err("URL contains invalid control characters".to_string());
+    }
+
+    #[cfg(target_os = "windows")]
+    let result = {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        // Avoid `cmd /C start` to prevent shell metacharacter injection (&, |, ^).
+        Command::new("rundll32.exe")
+            .args(["url.dll,FileProtocolHandler", safe_url])
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn()
     };
+
+    #[cfg(target_os = "macos")]
+    let result = Command::new("open").arg(safe_url).spawn();
+
+    #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
+    let result = Command::new("xdg-open").arg(safe_url).spawn();
 
     match result {
         Ok(_) => Ok(()),

@@ -414,6 +414,24 @@ impl TranscribeEngine {
     /// not a transcription model and must never reach the picker, but it still
     /// wants this path's cancellation, progress reporting and — the part worth
     /// not reimplementing — the partial-file cleanup below.
+    /// Validate that a model filename is a single safe basename with no traversal.
+    fn validate_safe_filename(filename: &str) -> Result<()> {
+        if filename.is_empty()
+            || filename.contains('/')
+            || filename.contains('\\')
+            || filename == "."
+            || filename == ".."
+            || filename.chars().any(|c| c.is_control())
+        {
+            return Err(anyhow!("Invalid model filename: '{}'", filename));
+        }
+        let mut components = std::path::Path::new(filename).components();
+        match (components.next(), components.next()) {
+            (Some(std::path::Component::Normal(_)), None) => Ok(()),
+            _ => Err(anyhow!("Invalid model filename: '{}'", filename)),
+        }
+    }
+
     pub async fn download_file(
         &self,
         model_name: &str,
@@ -421,6 +439,8 @@ impl TranscribeEngine {
         filename: &str,
         progress_callback: Option<Box<dyn Fn(DownloadProgress) + Send>>,
     ) -> Result<()> {
+        Self::validate_safe_filename(filename)?;
+
         {
             let mut active = self.active_downloads.write().await;
             if !active.insert(model_name.to_string()) {

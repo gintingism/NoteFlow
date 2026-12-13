@@ -372,7 +372,7 @@ export function HuggingFaceModelHub({ onModelDownloaded }: Props) {
                             )}
                           </div>
                           <div className="flex items-center gap-3 mt-1.5 text-2xs text-ink-muted font-mono">
-                            <span>⬇️ {model.downloads.toLocaleString()} unduhan</span>
+                            <span>{model.downloads.toLocaleString()} unduhan</span>
                             <span>{model.likes} likes</span>
                             {model.author && <span>Oleh: {model.author}</span>}
                           </div>
@@ -384,7 +384,11 @@ export function HuggingFaceModelHub({ onModelDownloaded }: Props) {
                             variant="ghost"
                             onClick={(e) => {
                               e.stopPropagation();
-                              window.open(`https://huggingface.co/${model.id}`, '_blank');
+                              window.open(
+                                `https://huggingface.co/${encodeURI(model.id)}`,
+                                '_blank',
+                                'noopener,noreferrer'
+                              );
                             }}
                             className="size-7 p-0 text-ink-muted hover:text-ink"
                             title="Buka di Hugging Face"
