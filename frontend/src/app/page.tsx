@@ -80,14 +80,14 @@ export default function Home() {
         try {
           await indexedDBService.deleteOldMeetings(7);
         } catch (error) {
-          console.warn('⚠️ Failed to clean up old meetings:', error);
+          console.warn('Failed to clean up old meetings:', error);
         }
 
         // 2. Clean up saved meetings (24+ hours after save)
         try {
           await indexedDBService.deleteSavedMeetings(24);
         } catch (error) {
-          console.warn('⚠️ Failed to clean up saved meetings:', error);
+          console.warn('Failed to clean up saved meetings:', error);
         }
 
         // 3. Always check for recoverable meetings on startup

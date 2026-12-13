@@ -313,10 +313,10 @@ export function TranscriptProvider({ children }: { children: ReactNode }) {
 
     const setupListener = async () => {
       try {
-        console.log('🔥 Setting up MAIN transcript listener during component initialization...');
+        console.log('Setting up MAIN transcript listener during component initialization...');
         unlistenFn = await transcriptService.onTranscriptUpdate((update) => {
           const now = Date.now();
-          console.log('🎯 MAIN LISTENER: Received transcript update:', {
+          console.log('MAIN LISTENER: Received transcript update:', {
             sequence_id: update.sequence_id,
             text: update.text.substring(0, 50) + '...',
             timestamp: update.timestamp,
@@ -349,7 +349,7 @@ export function TranscriptProvider({ children }: { children: ReactNode }) {
 
           // Add to buffer
           transcriptBuffer.set(update.sequence_id, newTranscript);
-          console.log(`✅ MAIN LISTENER: Buffered transcript with sequence_id ${update.sequence_id}. Buffer size: ${transcriptBuffer.size}, Last processed: ${lastProcessedSequence}`);
+          console.log(`MAIN LISTENER: Buffered transcript with sequence_id ${update.sequence_id}. Buffer size: ${transcriptBuffer.size}, Last processed: ${lastProcessedSequence}`);
 
           // Save to IndexedDB (non-blocking)
           if (currentMeetingId) {
@@ -365,9 +365,9 @@ export function TranscriptProvider({ children }: { children: ReactNode }) {
           // Process buffer with minimal delay for immediate UI updates (serial workers = sequential order)
           processingTimer = setTimeout(processBufferedTranscripts, 10);
         });
-        console.log('✅ MAIN transcript listener setup complete');
+        console.log('MAIN transcript listener setup complete');
       } catch (error) {
-        console.error('❌ Failed to setup MAIN transcript listener:', error);
+        console.error('Failed to setup MAIN transcript listener:', error);
         alert('Failed to setup transcript listener. Check console for details.');
       }
     };
@@ -418,14 +418,14 @@ export function TranscriptProvider({ children }: { children: ReactNode }) {
 
           transcriptsRef.current = formattedTranscripts;
           setTranscripts(formattedTranscripts);
-          console.log('[Reload Sync] ✅ Transcript history synced successfully');
+          console.log('[Reload Sync] Transcript history synced successfully');
 
           // Fetch meeting name from backend
           const meetingName = await recordingService.getRecordingMeetingName();
           if (meetingName) {
             console.log('[Reload Sync] Retrieved meeting name:', meetingName);
             setMeetingTitle(meetingName);
-            console.log('[Reload Sync] ✅ Meeting title synced successfully');
+            console.log('[Reload Sync] Meeting title synced successfully');
           }
         } catch (error) {
           console.error('[Reload Sync] Failed to sync from backend:', error);
@@ -438,7 +438,7 @@ export function TranscriptProvider({ children }: { children: ReactNode }) {
 
   // Manual transcript update handler (for RecordingControls component)
   const addTranscript = useCallback((update: TranscriptUpdate) => {
-    console.log('🎯 addTranscript called with:', {
+    console.log('addTranscript called with:', {
       sequence_id: update.sequence_id,
       text: update.text.substring(0, 50) + '...',
       timestamp: update.timestamp,
@@ -460,7 +460,7 @@ export function TranscriptProvider({ children }: { children: ReactNode }) {
     };
 
     setTranscripts(prev => {
-      console.log('📊 Current transcripts count before update:', prev.length);
+      console.log('Current transcripts count before update:', prev.length);
 
       // Check if this transcript already exists
       const exists = prev.some(
@@ -475,7 +475,7 @@ export function TranscriptProvider({ children }: { children: ReactNode }) {
       const updated = [...prev, newTranscript];
       const sorted = updated.sort((a, b) => (a.sequence_id || 0) - (b.sequence_id || 0));
 
-      console.log('✅ Added new transcript. New count:', sorted.length);
+      console.log('Added new transcript. New count:', sorted.length);
       console.log('📝 Latest transcript:', {
         id: newTranscript.id,
         text: newTranscript.text.substring(0, 30) + '...',
@@ -531,7 +531,7 @@ export function TranscriptProvider({ children }: { children: ReactNode }) {
     const meetingId = currentMeetingId || sessionStorage.getItem('indexeddb_current_meeting_id');
 
     if (!meetingId) {
-      console.error('[IndexedDB] ❌ Cannot mark meeting as saved: No meeting ID available!');
+      console.error('[IndexedDB] Cannot mark meeting as saved: No meeting ID available!');
       console.error('[IndexedDB] currentMeetingId:', currentMeetingId);
       console.error('[IndexedDB] sessionStorage:', sessionStorage.getItem('indexeddb_current_meeting_id'));
       return;
@@ -544,7 +544,7 @@ export function TranscriptProvider({ children }: { children: ReactNode }) {
       setCurrentMeetingId(null);
       sessionStorage.removeItem('indexeddb_current_meeting_id');
     } catch (error) {
-      console.error('[IndexedDB] ❌ Failed to mark meeting as saved:', error);
+      console.error('[IndexedDB] Failed to mark meeting as saved:', error);
     }
   }, [currentMeetingId]);
 

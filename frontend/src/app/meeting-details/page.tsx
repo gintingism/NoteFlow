@@ -52,10 +52,10 @@ function MeetingDetailsContent() {
     try {
       const models = await invoke('get_ollama_models', { endpoint: null }) as any[];
       const hasGemma = models.some((m: any) => m.name === RECOMMENDED_SUMMARY_MODEL);
-      console.log('🔍 Checked for', RECOMMENDED_SUMMARY_MODEL, ':', hasGemma);
+      console.log('Checked for', RECOMMENDED_SUMMARY_MODEL, ':', hasGemma);
       return hasGemma;
     } catch (error) {
-      console.error('❌ Failed to check Ollama models:', error);
+      console.error('Failed to check Ollama models:', error);
       return false;
     }
   }, []);
@@ -106,10 +106,10 @@ function MeetingDetailsContent() {
 
         setShouldAutoGenerate(true);
       } else {
-        console.log('⚠️ No model configured and', RECOMMENDED_SUMMARY_MODEL, 'not found');
+        console.log('No model configured and', RECOMMENDED_SUMMARY_MODEL, 'not found');
       }
     } catch (error) {
-      console.error('❌ Failed to setup auto-generation:', error);
+      console.error('Failed to setup auto-generation:', error);
     }
 
     setHasCheckedAutoGen(true);
@@ -222,7 +222,7 @@ function MeetingDetailsContent() {
           }
         }
 
-        console.log('🔍 FETCH SUMMARY: Parsed data:', parsedData);
+        console.log('FETCH SUMMARY: Parsed data:', parsedData);
 
         // Priority 1: BlockNote JSON format
         if (parsedData.summary_json) {

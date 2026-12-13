@@ -190,7 +190,7 @@ export function useRecordingStop(
       if (!transcriptionComplete && elapsedTime >= MAX_WAIT_TIME) {
         console.warn('⏰ Transcription wait timeout reached after', elapsedTime, 'ms');
       } else {
-        console.log('✅ Transcription completed after', elapsedTime, 'ms');
+        console.log('Transcription completed after', elapsedTime, 'ms');
       }
 
       // Final buffer flush: process ALL remaining transcripts regardless of timing
@@ -206,7 +206,7 @@ export function useRecordingStop(
       await new Promise(resolve => setTimeout(resolve, 0));
       const flushedTranscripts = flushBuffer();
       const flushEndTime = Date.now();
-      console.log('✅ Final buffer flush completed', {
+      console.log('Final buffer flush completed', {
         flush_duration: flushEndTime - flushStartTime,
         total_time_since_stop: flushEndTime - stopStartTime,
         final_transcript_count: flushedTranscripts.length
@@ -274,7 +274,7 @@ export function useRecordingStop(
             }
           }
 
-          console.log('✅ Successfully saved COMPLETE meeting with ID:', meetingId);
+          console.log('Successfully saved COMPLETE meeting with ID:', meetingId);
           console.log('Transcripts:', freshTranscripts.length);
           console.log('folder_path:', folderPath);
 
@@ -297,7 +297,7 @@ export function useRecordingStop(
                 id: meetingId,
                 title: meetingData.title
               });
-              console.log('✅ Current meeting set:', meetingData.title);
+              console.log('Current meeting set:', meetingData.title);
             }
           } catch (error) {
             console.warn('Could not fetch meeting details, using ID only:', error);

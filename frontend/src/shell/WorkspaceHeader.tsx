@@ -21,8 +21,7 @@ export function WorkspaceHeader() {
   const { locale, toggleLocale, t } = useLocale();
 
   const isSettings = pathname?.startsWith('/settings');
-  const isMeetingView =
-    pathname?.startsWith('/meeting-details') || pathname?.startsWith('/notes/');
+  const isMeetingView = pathname?.startsWith('/meeting-details');
   const isLocal = transcriptModelConfig.provider === 'local';
 
   const sectionLabel = isSettings

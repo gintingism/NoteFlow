@@ -25,7 +25,7 @@ export function useModelConfiguration({ serverAddress }: UseModelConfigurationPr
         console.log('🔄 Fetching model configuration from database...');
         const data = await invokeTauri('api_get_model_config', {}) as any;
         if (data && data.provider !== null) {
-          console.log('✅ Loaded model config from database:', {
+          console.log('Loaded model config from database:', {
             provider: data.provider,
             model: data.model,
             whisperModel: data.whisperModel,
@@ -58,7 +58,7 @@ export function useModelConfiguration({ serverAddress }: UseModelConfigurationPr
                 data.topP = customConfig.topP || null;
                 // For custom-openai, model field should match customOpenAIModel
                 data.model = customConfig.model || data.model;
-                console.log('✅ Loaded custom OpenAI config:', {
+                console.log('Loaded custom OpenAI config:', {
                   displayName: customConfig.displayName,
                   endpoint: customConfig.endpoint,
                   model: customConfig.model,
@@ -71,13 +71,13 @@ export function useModelConfiguration({ serverAddress }: UseModelConfigurationPr
 
           setModelConfig(data);
         } else {
-          console.warn('⚠️ No model config found in database, using defaults');
+          console.warn('No model config found in database, using defaults');
         }
       } catch (error) {
-        console.error('❌ Failed to fetch model config:', error);
+        console.error('Failed to fetch model config:', error);
       } finally {
         setIsLoading(false);
-        console.log('✅ Model configuration loading complete');
+        console.log('Model configuration loading complete');
       }
     };
 

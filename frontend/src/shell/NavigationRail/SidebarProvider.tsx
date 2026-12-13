@@ -198,7 +198,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
       clearInterval(activeSummaryPolls.get(meetingId)!);
     }
 
-    console.log(`📊 Starting polling for meeting ${meetingId}, process ${processId}`);
+    console.log(`Starting polling for meeting ${meetingId}, process ${processId}`);
 
     let pollCount = 0;
     const MAX_POLLS = 200; // ~16.5 minutes at 5-second intervals (slightly longer than backend's 15-min timeout to avoid race conditions)
@@ -226,7 +226,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
           meetingId: meetingId,
         }) as any;
 
-        console.log(`📊 Polling update for ${meetingId}:`, result.status);
+        console.log(`Polling update for ${meetingId}:`, result.status);
 
         // Call the update callback with result
         onUpdate(result);

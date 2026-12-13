@@ -76,7 +76,7 @@ export function OllamaDownloadProvider({ children }: { children: React.ReactNode
           'ollama-model-download-complete',
           (event) => {
             const { modelName } = event.payload;
-            console.log(`✅ [OllamaDownloadContext] Download complete for ${modelName}`);
+            console.log(`[OllamaDownloadContext] Download complete for ${modelName}`);
 
             toast.success(`Model ${modelName} downloaded!`, {
               description: 'Model is now ready to use',
@@ -104,7 +104,7 @@ export function OllamaDownloadProvider({ children }: { children: React.ReactNode
           'ollama-model-download-error',
           (event) => {
             const { modelName, error } = event.payload;
-            console.error(`❌ [OllamaDownloadContext] Download error for ${modelName}:`, error);
+            console.error(`[OllamaDownloadContext] Download error for ${modelName}:`, error);
 
             toast.error(`Download failed: ${modelName}`, {
               description: error,

@@ -105,9 +105,9 @@ export function useMeetingData({ meeting, summaryData, onMeetingUpdated }: UseMe
         summary: formattedSummary,
       });
 
-      console.log('✅ Save meeting summary success');
+      console.log('Save meeting summary success');
     } catch (error) {
-      console.error('❌ Failed to save meeting summary:', error);
+      console.error('Failed to save meeting summary:', error);
       if (error instanceof Error) {
         setError(error.message);
       } else {

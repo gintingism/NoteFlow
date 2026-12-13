@@ -340,13 +340,13 @@ fn calculate_gpu_layers(
         .unwrap_or(0.0);
 
     if file_size_gb == 0.0 {
-        eprintln!("⚠️ Could not determine model file size, using conservative default");
+        eprintln!("Could not determine model file size, using conservative default");
         return 0;
     }
 
     let layers = estimate_gpu_layers_from_size(file_size_gb, vram_gb, context_size);
     eprintln!(
-        "📊 VRAM Analysis: available {:.2} GB, weights {:.2} GB, ctx {} -> n_gpu_layers={}",
+        "VRAM Analysis: available {:.2} GB, weights {:.2} GB, ctx {} -> n_gpu_layers={}",
         vram_gb, file_size_gb, context_size, layers
     );
     layers
@@ -418,7 +418,7 @@ impl ModelState {
         // Check if model is already loaded
         if let Some(ref loaded_path) = self.model_path {
             if loaded_path == &model_path && self.context_size == context_size {
-                eprintln!("✓ Model already loaded");
+                eprintln!("Model already loaded");
                 // The projector can still change under an unchanged model: a summary
                 // request omits mmproj_path, a transcription request supplies it.
                 // Only reload when it actually differs, since it costs ~1 GB of reads.
@@ -430,7 +430,7 @@ impl ModelState {
             }
         }
 
-        eprintln!("📥 Loading model: {}", model_path.display());
+        eprintln!("Loading model: {}", model_path.display());
 
         // Detect GPU layers
         let gpu_layers = get_default_gpu_layers(&model_path, context_size);
@@ -443,7 +443,7 @@ impl ModelState {
             Ok(m) => m,
             Err(err) if gpu_layers > 0 => {
                 eprintln!(
-                    "⚠️ GPU model load failed (n_gpu_layers={}): {}; retrying on CPU",
+                    "GPU model load failed (n_gpu_layers={}): {}; retrying on CPU",
                     gpu_layers, err
                 );
                 let cpu_params = pin!(LlamaModelParams::default().with_n_gpu_layers(0));
@@ -469,7 +469,7 @@ impl ModelState {
         }
         self.update_activity();
 
-        eprintln!("✅ Model loaded successfully");
+        eprintln!("Model loaded successfully");
         Ok(())
     }
 
@@ -488,7 +488,7 @@ impl ModelState {
             .as_ref()
             .context("cannot load a projector before a model")?;
 
-        eprintln!("📥 Loading projector: {}", path.display());
+        eprintln!("Loading projector: {}", path.display());
         let params = MtmdContextParams {
             use_gpu: runtime_compute_mode() != "cpu",
             print_timings: false,
@@ -501,7 +501,7 @@ impl ModelState {
         let mtmd = match MtmdContext::init_from_file(path_str, model, &params) {
             Ok(ctx) => ctx,
             Err(err) if params.use_gpu => {
-                eprintln!("⚠️ GPU projector load failed: {err}; retrying on CPU");
+                eprintln!("GPU projector load failed: {err}; retrying on CPU");
                 let cpu_params = MtmdContextParams {
                     use_gpu: false,
                     ..params
@@ -513,7 +513,7 @@ impl ModelState {
         };
 
         eprintln!(
-            "✅ Projector loaded (audio: {}, vision: {}, sample rate: {:?})",
+            "Projector loaded (audio: {}, vision: {}, sample rate: {:?})",
             mtmd.support_audio(),
             mtmd.support_vision(),
             mtmd.get_audio_sample_rate()
@@ -664,7 +664,7 @@ impl ModelState {
         loop {
             // Check if we've generated enough tokens
             if (n_cur - n_prompt_tokens) >= max_tokens {
-                eprintln!("✓ Reached max_tokens limit");
+                eprintln!("Reached max_tokens limit");
                 break;
             }
 
@@ -673,7 +673,7 @@ impl ModelState {
 
             if model.is_eog_token(token) {
                 eprintln!(
-                    "✓ End-of-generation token reached (generated {} chars)",
+                    "End-of-generation token reached (generated {} chars)",
                     output.len()
                 );
                 break;
@@ -701,7 +701,7 @@ impl ModelState {
             for stop_token in &stop_tokens {
                 if output.contains(stop_token) {
                     eprintln!(
-                        "✓ Stop token '{}' detected (generated {} chars)",
+                        "Stop token '{}' detected (generated {} chars)",
                         stop_token,
                         output.len()
                     );
@@ -735,7 +735,7 @@ impl ModelState {
             0.0
         };
 
-        eprintln!("📊 Generation Statistics:");
+        eprintln!("Generation Statistics:");
         eprintln!("   • Prompt tokens: {}", prompt_tokens);
         eprintln!("   • Output tokens: {}", output_tokens);
         eprintln!("   • Prompt processing: {:.2}s", prompt_time.as_secs_f64());
@@ -823,7 +823,7 @@ fn selftest_audio(model_path: &str, mmproj_path: &str) -> Result<()> {
         vec![],
     )?;
 
-    println!("✅ selftest-audio passed ({} audio chunk(s))", audio_chunks);
+    println!("selftest-audio passed ({} audio chunk(s))", audio_chunks);
     println!("   model output: {:?}", text.trim());
     Ok(())
 }
@@ -970,7 +970,7 @@ fn main() -> Result<()> {
                         break;
                     }
                     Err(e) => {
-                        eprintln!("❌ Failed to parse request: {}", e);
+                        eprintln!("Failed to parse request: {}", e);
                         send_response(&Response::Error {
                             message: format!("Invalid request: {}", e),
                         })?;
@@ -978,7 +978,7 @@ fn main() -> Result<()> {
                 }
             }
             Err(e) => {
-                eprintln!("❌ Error reading stdin: {}", e);
+                eprintln!("Error reading stdin: {}", e);
                 break;
             }
         }

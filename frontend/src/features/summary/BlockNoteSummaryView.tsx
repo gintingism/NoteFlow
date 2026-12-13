@@ -42,13 +42,13 @@ function detectSummaryFormat(data: any): { format: SummaryFormat; data: any } {
 
   // Priority 1: BlockNote format (has summary_json)
   if (data.summary_json && Array.isArray(data.summary_json)) {
-    console.log('✅ FORMAT: BLOCKNOTE (summary_json exists)');
+    console.log('FORMAT: BLOCKNOTE (summary_json exists)');
     return { format: 'blocknote', data };
   }
 
   // Priority 2: Markdown format
   if (data.markdown && typeof data.markdown === 'string') {
-    console.log('✅ FORMAT: MARKDOWN (will parse to BlockNote)');
+    console.log('FORMAT: MARKDOWN (will parse to BlockNote)');
     return { format: 'markdown', data };
   }
 
@@ -58,7 +58,7 @@ function detectSummaryFormat(data: any): { format: SummaryFormat; data: any } {
   );
 
   if (hasLegacyStructure) {
-    console.log('✅ FORMAT: LEGACY (custom JSON)');
+    console.log('FORMAT: LEGACY (custom JSON)');
     return { format: 'legacy', data };
   }
 
@@ -94,14 +94,14 @@ export const BlockNoteSummaryView = forwardRef<BlockNoteSummaryViewRef, BlockNot
           console.log('📝 Parsing markdown to BlockNote blocks...');
           const blocks = await editor.tryParseMarkdownToBlocks(data.markdown);
           editor.replaceBlocks(editor.document, blocks);
-          console.log('✅ Markdown parsed successfully');
+          console.log('Markdown parsed successfully');
 
           // Delay to ensure editor has finished rendering before allowing onChange
           setTimeout(() => {
             isContentLoaded.current = true;
           }, 100);
         } catch (err) {
-          console.error('❌ Failed to parse markdown:', err);
+          console.error('Failed to parse markdown:', err);
         }
       };
       loadMarkdown();
@@ -156,9 +156,9 @@ export const BlockNoteSummaryView = forwardRef<BlockNoteSummaryViewRef, BlockNot
       onSave(saveData);
 
       setIsDirty(false);
-      console.log('✅ Save successful');
+      console.log('Save successful');
     } catch (err) {
-      console.error('❌ Save failed:', err);
+      console.error('Save failed:', err);
       alert('Failed to save changes. Please try again.');
     } finally {
       setIsSaving(false);
@@ -170,9 +170,9 @@ export const BlockNoteSummaryView = forwardRef<BlockNoteSummaryViewRef, BlockNot
     saveSummary: handleSave,
     getMarkdown: async () => {
       try {
-        console.log('🔍 getMarkdown called, format:', format);
-        console.log('🔍 currentBlocks length:', currentBlocks.length);
-        console.log('🔍 data:', data);
+        console.log('getMarkdown called, format:', format);
+        console.log('currentBlocks length:', currentBlocks.length);
+        console.log('data:', data);
 
         // For markdown format - use the main editor
         if (format === 'markdown' && editor) {
@@ -208,10 +208,10 @@ export const BlockNoteSummaryView = forwardRef<BlockNoteSummaryViewRef, BlockNot
         }
 
         // For legacy format - return empty (handled by parent)
-        console.warn('⚠️ Cannot generate markdown for legacy format, returning empty');
+        console.warn('Cannot generate markdown for legacy format, returning empty');
         return '';
       } catch (err) {
-        console.error('❌ Failed to generate markdown:', err);
+        console.error('Failed to generate markdown:', err);
         return '';
       }
     },
