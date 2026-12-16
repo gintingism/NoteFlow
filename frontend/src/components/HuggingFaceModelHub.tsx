@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { invoke } from '@tauri-apps/api/core';
 import {
   Search,
   Download,
@@ -175,9 +176,9 @@ export function HuggingFaceModelHub({ onModelDownloaded }: Props) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-canvas text-ink select-none">
+    <div className="flex flex-col h-full min-h-0 bg-canvas text-ink select-none">
       {/* Top Header & Navigation Tabs */}
-      <div className="border-b border-line px-5 py-3.5 bg-panel flex flex-col gap-3">
+      <div className="border-b border-line pl-5 pr-12 py-3.5 bg-panel flex flex-col gap-3 shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="size-7 rounded-md bg-brand/10 text-brand flex items-center justify-center">
@@ -384,11 +385,10 @@ export function HuggingFaceModelHub({ onModelDownloaded }: Props) {
                             variant="ghost"
                             onClick={(e) => {
                               e.stopPropagation();
-                              window.open(
-                                `https://huggingface.co/${encodeURI(model.id)}`,
-                                '_blank',
-                                'noopener,noreferrer'
-                              );
+                              const url = `https://huggingface.co/${encodeURI(model.id)}`;
+                              invoke('open_external_url', { url }).catch(() => {
+                                window.open(url, '_blank', 'noopener,noreferrer');
+                              });
                             }}
                             className="size-7 p-0 text-ink-muted hover:text-ink"
                             title="Buka di Hugging Face"

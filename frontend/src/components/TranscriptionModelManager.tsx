@@ -30,8 +30,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@ui/select';
+import { Dialog, DialogContent, DialogTitle } from '@ui/dialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui/tooltip';
-import { Search, Layers, X, FolderOpen, Award, Sparkles, Zap, Trash2, CheckCircle2, Download as DownloadIcon } from 'lucide-react';
+import { Search, Layers, FolderOpen, Award, Sparkles, Zap, Trash2, CheckCircle2, Download as DownloadIcon } from 'lucide-react';
 import { Switch } from '@ui/switch';
 import { languageHaystack, languageNames, languagesSummary } from '@core/lib/languages';
 import { cn } from '@core/lib/utils';
@@ -414,33 +415,31 @@ export default function TranscriptionModelManager({ selectedModel, onModelSelect
         </span>
       </div>
 
-      {/* Hugging Face Hub Modal Dialog */}
-      {showHfHub && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="relative w-full max-w-3xl h-[85vh] max-h-[720px] rounded-xl border border-line bg-canvas shadow-float overflow-hidden flex flex-col scale-in-95 duration-150">
-            <button
-              onClick={() => {
-                setShowHfHub(false);
-                refresh();
-              }}
-              className="absolute top-3.5 right-4 z-10 size-7 rounded-md border border-line bg-panel hover:bg-sunken flex items-center justify-center text-ink-muted hover:text-ink active:scale-[0.95] transition-transform"
-              title="Tutup"
-            >
-              <X className="size-4" strokeWidth={1.75} />
-            </button>
-            <HuggingFaceModelHub
-              onModelDownloaded={(name) => {
-                refresh();
-                onModelSelect?.(name);
-              }}
-              onClose={() => {
-                setShowHfHub(false);
-                refresh();
-              }}
-            />
-          </div>
-        </div>
-      )}
+      {/* Hugging Face Hub Modal Dialog (portaled via Radix Dialog above sidebar & sticky header) */}
+      <Dialog
+        open={showHfHub}
+        onOpenChange={(open) => {
+          setShowHfHub(open);
+          if (!open) refresh();
+        }}
+      >
+        <DialogContent
+          aria-describedby={undefined}
+          className="max-w-3xl w-[calc(100vw-2rem)] h-[85vh] max-h-[720px] p-0 gap-0 flex flex-col overflow-hidden bg-canvas"
+        >
+          <DialogTitle className="sr-only">Hugging Face Model Hub</DialogTitle>
+          <HuggingFaceModelHub
+            onModelDownloaded={(name) => {
+              refresh();
+              onModelSelect?.(name);
+            }}
+            onClose={() => {
+              setShowHfHub(false);
+              refresh();
+            }}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
