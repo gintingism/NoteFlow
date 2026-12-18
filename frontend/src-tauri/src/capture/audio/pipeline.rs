@@ -628,17 +628,25 @@ impl AudioCapture {
         //
         // One relaxed store per callback and no branch on chunk count: this is
         // the hot audio callback, so no lock, no allocation, no logging.
+        let is_mic_muted =
+            matches!(self.device_type, DeviceType::Microphone) && self.state.is_mic_muted();
+
         if matches!(self.device_type, DeviceType::Microphone) {
-            if self.state.is_paused() {
-                // `send_audio_chunk` discards everything that arrives while
-                // paused, so a bar still tracking the room here would be
-                // claiming capture that is not happening.
+            if self.state.is_paused() || is_mic_muted {
+                // `send_audio_chunk` discards everything while paused, and
+                // muted mic zeroes samples below, so keep the meter at zero.
                 self.state.set_mic_level(0.0);
             } else if !mono_data.is_empty() {
                 let sum_sq: f32 = mono_data.iter().map(|&x| x * x).sum();
                 self.state
                     .set_mic_level((sum_sq / mono_data.len() as f32).sqrt());
             }
+        }
+
+        // Zero microphone samples when muted so silence is mixed/transcribed
+        // while keeping timeline synchronization with system audio intact.
+        if is_mic_muted {
+            mono_data.fill(0.0);
         }
 
         // CRITICAL FIX: Resample to 48kHz if device uses different sample rate
@@ -762,7 +770,7 @@ impl AudioCapture {
         // AUDIO ENHANCEMENT PIPELINE (Microphone Only)
         // Processing order is critical: high-pass → noise suppression → normalization
         // This ensures noise is removed before being amplified by the normalizer
-        if matches!(self.device_type, DeviceType::Microphone) {
+        if matches!(self.device_type, DeviceType::Microphone) && !is_mic_muted {
             // STEP 1: Apply high-pass filter to remove low-frequency rumble (< 80 Hz)
             if let Ok(mut hpf_lock) = self.high_pass_filter.lock() {
                 if let Some(ref mut filter) = *hpf_lock {

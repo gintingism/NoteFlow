@@ -411,6 +411,16 @@ impl RecordingManager {
         self.state.is_active()
     }
 
+    /// Mute or unmute microphone capture during an active recording
+    pub fn set_mic_muted(&self, muted: bool) -> Result<bool> {
+        self.state.set_mic_muted(muted)
+    }
+
+    /// Check if microphone capture is currently muted
+    pub fn is_mic_muted(&self) -> bool {
+        self.state.is_mic_muted()
+    }
+
     /// Get recording statistics
     pub fn get_stats(&self) -> super::recording_state::RecordingStats {
         self.state.get_stats()

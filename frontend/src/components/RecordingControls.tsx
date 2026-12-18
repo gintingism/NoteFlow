@@ -3,7 +3,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { appDataDir } from '@tauri-apps/api/path';
 import { useCallback, useEffect, useState, useRef } from 'react';
-import { Play, Pause, Square, Mic, AlertCircle, X, Loader2 } from 'lucide-react';
+import { Play, Pause, Square, Mic, MicOff, AlertCircle, X, Loader2 } from 'lucide-react';
 import { ProcessRequest, SummaryResponse } from '@core/types/summary';
 import { listen } from '@tauri-apps/api/event';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui/tooltip';
@@ -79,11 +79,13 @@ export const RecordingControls: React.FC<RecordingControlsProps> = ({
   const recordingState = useRecordingState();
   const { t } = useLocale();
   const isPaused = recordingState.isPaused;
+  const isMicMuted = recordingState.isMicMuted;
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [isStopping, setIsStopping] = useState(false);
   const [isPausing, setIsPausing] = useState(false);
   const [isResuming, setIsResuming] = useState(false);
+  const [isTogglingMic, setIsTogglingMic] = useState(false);
   const MIN_RECORDING_DURATION = 2000; // 2 seconds minimum recording time
   const [transcriptionErrors, setTranscriptionErrors] = useState(0);
   const [speechDetected, setSpeechDetected] = useState(false);
@@ -260,6 +262,26 @@ export const RecordingControls: React.FC<RecordingControlsProps> = ({
       setIsResuming(false);
     }
   }, [isRecording, isPaused, isResuming]);
+
+  const handleToggleMicMute = useCallback(async () => {
+    if (!isRecording || isTogglingMic || isStopping) return;
+    try {
+      setIsTogglingMic(true);
+      await invoke<boolean>('toggle_mic_mute');
+    } catch (error) {
+      console.error('Failed to toggle microphone mute:', error);
+    } finally {
+      setIsTogglingMic(false);
+    }
+  }, [isRecording, isTogglingMic, isStopping]);
+
+  useEffect(() => {
+    const onToggleMicEvent = () => {
+      handleToggleMicMute();
+    };
+    window.addEventListener('noteflow-toggle-mic-mute', onToggleMicEvent);
+    return () => window.removeEventListener('noteflow-toggle-mic-mute', onToggleMicEvent);
+  }, [handleToggleMicMute]);
 
   useEffect(() => {
     return () => {
@@ -499,6 +521,65 @@ export const RecordingControls: React.FC<RecordingControlsProps> = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
+                  type="button"
+                  onClick={handleToggleMicMute}
+                  disabled={isTogglingMic || isStopping}
+                  aria-pressed={isMicMuted}
+                  aria-label={isMicMuted ? t('unmuteMic') : t('muteMic')}
+                  className={cn(
+                    'group relative flex h-9 items-center gap-2 overflow-hidden rounded-full border px-3 text-sm font-medium',
+                    'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                    'active:scale-[0.95] motion-reduce:transition-none',
+                    'disabled:pointer-events-none disabled:opacity-45',
+                    isMicMuted
+                      ? 'border-danger/45 bg-danger-soft text-danger-ink hover:border-danger/70 hover:bg-danger/15'
+                      : 'border-brand/35 bg-brand-soft/65 text-ink hover:border-brand/60 hover:bg-brand-soft'
+                  )}
+                >
+                  {/* Acoustic pickup ring: subtle hardware-style level response while live */}
+                  {!isMicMuted && !isPaused && micLevel.rms > 0.004 && (
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute left-2 top-1/2 h-6 w-6 rounded-full border border-brand/45 transition-transform duration-150 ease-out motion-reduce:hidden"
+                      style={{
+                        transform: `translateY(-50%) scale(${(1 + Math.min(micLevel.rms * 2.4, 0.55)).toFixed(3)})`,
+                        opacity: Math.min(0.2 + micLevel.rms * 3, 0.75),
+                      }}
+                    />
+                  )}
+
+                  <span className="relative flex h-4 w-4 shrink-0 items-center justify-center">
+                    <Mic
+                      aria-hidden
+                      className={cn(
+                        'absolute h-4 w-4 text-brand transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+                        isMicMuted
+                          ? 'scale-50 -rotate-45 opacity-0'
+                          : 'scale-100 rotate-0 opacity-100'
+                      )}
+                    />
+                    <MicOff
+                      aria-hidden
+                      className={cn(
+                        'absolute h-4 w-4 text-danger-ink transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+                        isMicMuted
+                          ? 'scale-100 rotate-0 opacity-100'
+                          : 'scale-50 rotate-45 opacity-0'
+                      )}
+                    />
+                  </span>
+
+                  <span className="whitespace-nowrap text-xs font-medium tracking-tight">
+                    {isMicMuted ? t('micMuted') : t('micOn')}
+                  </span>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>{isMicMuted ? t('unmuteMic') : t('muteMic')}</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
                   onClick={() => {
                     handleStopRecording();
                   }}
@@ -536,7 +617,8 @@ export const RecordingControls: React.FC<RecordingControlsProps> = ({
             <AudioLevelMeter
               rmsLevel={micLevel.rms}
               peakLevel={micLevel.peak}
-              isActive={micLevel.rms > 0.002}
+              isActive={!isMicMuted && micLevel.rms > 0.002}
+              isMuted={isMicMuted}
               deviceName={selectedDevices?.micDevice || 'Microphone'}
               size="small"
               className="ml-2.5 w-32 pr-2"

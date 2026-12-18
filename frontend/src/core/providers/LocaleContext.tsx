@@ -65,6 +65,11 @@ const DICTIONARY = {
     finalizingNotes: 'Finalizing notes…',
     pause: 'Pause',
     resume: 'Resume',
+    micOn: 'Mic on',
+    micMuted: 'Muted',
+    muteMic: 'Mute microphone (Alt+M)',
+    unmuteMic: 'Unmute microphone (Alt+M)',
+    shortcutMuteMic: 'Mute / unmute microphone',
 
     // Settings page
     settings: 'Settings',
@@ -381,6 +386,11 @@ const DICTIONARY = {
     finalizingNotes: 'Menyelesaikan catatan…',
     pause: 'Jeda',
     resume: 'Lanjutkan',
+    micOn: 'Mic aktif',
+    micMuted: 'Dibisukan',
+    muteMic: 'Bisukan mikrofon (Alt+M)',
+    unmuteMic: 'Aktifkan mikrofon (Alt+M)',
+    shortcutMuteMic: 'Bisukan / aktifkan mikrofon',
 
     // Settings page
     settings: 'Pengaturan',

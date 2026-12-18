@@ -1051,6 +1051,57 @@ pub async fn is_recording_paused() -> bool {
     }
 }
 
+/// Mute or unmute microphone input during the current recording
+#[tauri::command]
+pub async fn set_mic_muted<R: Runtime>(app: AppHandle<R>, muted: bool) -> Result<bool, String> {
+    if !IS_RECORDING.load(Ordering::SeqCst) {
+        return Err("No recording is currently active".to_string());
+    }
+
+    let result = {
+        let manager_guard = RECORDING_MANAGER.lock().unwrap();
+        if let Some(manager) = manager_guard.as_ref() {
+            manager.set_mic_muted(muted).map_err(|e| e.to_string())?
+        } else {
+            return Err("No recording manager found".to_string());
+        }
+    };
+
+    app.emit(
+        "mic-mute-changed",
+        serde_json::json!({ "is_mic_muted": result }),
+    )
+    .map_err(|e| e.to_string())?;
+
+    Ok(result)
+}
+
+/// Toggle microphone mute state during the current recording
+#[tauri::command]
+pub async fn toggle_mic_mute<R: Runtime>(app: AppHandle<R>) -> Result<bool, String> {
+    if !IS_RECORDING.load(Ordering::SeqCst) {
+        return Err("No recording is currently active".to_string());
+    }
+
+    let result = {
+        let manager_guard = RECORDING_MANAGER.lock().unwrap();
+        if let Some(manager) = manager_guard.as_ref() {
+            let next = !manager.is_mic_muted();
+            manager.set_mic_muted(next).map_err(|e| e.to_string())?
+        } else {
+            return Err("No recording manager found".to_string());
+        }
+    };
+
+    app.emit(
+        "mic-mute-changed",
+        serde_json::json!({ "is_mic_muted": result }),
+    )
+    .map_err(|e| e.to_string())?;
+
+    Ok(result)
+}
+
 /// Get detailed recording state
 #[tauri::command]
 pub async fn get_recording_state() -> serde_json::Value {
@@ -1061,6 +1112,7 @@ pub async fn get_recording_state() -> serde_json::Value {
         serde_json::json!({
             "is_recording": is_recording,
             "is_paused": manager.is_paused(),
+            "is_mic_muted": manager.is_mic_muted(),
             "is_active": manager.is_active(),
             "recording_duration": manager.get_recording_duration(),
             "active_duration": manager.get_active_recording_duration(),
@@ -1075,6 +1127,7 @@ pub async fn get_recording_state() -> serde_json::Value {
         serde_json::json!({
             "is_recording": is_recording,
             "is_paused": false,
+            "is_mic_muted": false,
             "is_active": false,
             "recording_duration": null,
             "active_duration": null,

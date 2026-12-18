@@ -28,6 +28,7 @@ export enum RecordingStatus {
 interface RecordingState {
   isRecording: boolean;           // Is a recording session active
   isPaused: boolean;              // Is the recording paused
+  isMicMuted: boolean;            // Is microphone input muted
   isActive: boolean;              // Is actively recording (recording && !paused)
   recordingDuration: number | null;  // Total duration including pauses
   activeDuration: number | null;     // Active recording time (excluding pauses)
@@ -87,6 +88,7 @@ export function RecordingStateProvider({ children }: { children: React.ReactNode
   const [state, setState] = useState<RecordingState>({
     isRecording: false,
     isPaused: false,
+    isMicMuted: false,
     isActive: false,
     recordingDuration: null,
     activeDuration: null,
@@ -120,6 +122,7 @@ export function RecordingStateProvider({ children }: { children: React.ReactNode
         ...prev,
         isRecording: backendState.is_recording,
         isPaused: backendState.is_paused,
+        isMicMuted: Boolean(backendState.is_mic_muted),
         isActive: backendState.is_active,
         recordingDuration: backendState.recording_duration,
         activeDuration: backendState.active_duration,
@@ -174,6 +177,7 @@ export function RecordingStateProvider({ children }: { children: React.ReactNode
             ...prev,
             isRecording: true,
             isPaused: false,
+            isMicMuted: false,
             isActive: true,
             status: RecordingStatus.RECORDING,  // NEW: Set status to RECORDING
           }));
@@ -222,6 +226,7 @@ export function RecordingStateProvider({ children }: { children: React.ReactNode
               statusMessage: newStatus === RecordingStatus.STOPPING ? 'Stopping recording...' : prev.statusMessage,
               isRecording: false,
               isPaused: false,
+              isMicMuted: false,
               isActive: false,
               recordingDuration: null,
               activeDuration: null,
@@ -253,6 +258,12 @@ export function RecordingStateProvider({ children }: { children: React.ReactNode
           }));
         });
         unsubscribers.push(unlistenResumed);
+
+        // Microphone mute state changed
+        const unlistenMicMute = await recordingService.onMicMuteChanged((isMicMuted) => {
+          setState(prev => (prev.isMicMuted === isMicMuted ? prev : { ...prev, isMicMuted }));
+        });
+        unsubscribers.push(unlistenMicMute);
 
         console.log('[RecordingStateContext] Event listeners set up successfully');
       } catch (error) {

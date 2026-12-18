@@ -98,6 +98,7 @@ pub struct RecordingState {
     // Core recording state
     is_recording: AtomicBool,
     is_paused: AtomicBool,
+    is_mic_muted: AtomicBool,
     is_reconnecting: AtomicBool,  // NEW: Attempting to reconnect to device
 
     // Audio devices
@@ -143,6 +144,7 @@ impl RecordingState {
         Arc::new(Self {
             is_recording: AtomicBool::new(false),
             is_paused: AtomicBool::new(false),
+            is_mic_muted: AtomicBool::new(false),
             is_reconnecting: AtomicBool::new(false),
             microphone_device: Mutex::new(None),
             system_device: Mutex::new(None),
@@ -165,6 +167,7 @@ impl RecordingState {
     // Recording control
     pub fn start_recording(&self) -> Result<()> {
         self.is_recording.store(true, Ordering::SeqCst);
+        self.is_mic_muted.store(false, Ordering::SeqCst);
         *self.recording_start.lock().unwrap() = Some(Instant::now());
         self.error_count.store(0, Ordering::SeqCst);
         self.recoverable_error_count.store(0, Ordering::SeqCst);
@@ -181,6 +184,7 @@ impl RecordingState {
     pub fn stop_recording(&self) {
         self.is_recording.store(false, Ordering::SeqCst);
         self.is_paused.store(false, Ordering::SeqCst);
+        self.is_mic_muted.store(false, Ordering::SeqCst);
         // Clear pause tracking when stopping
         *self.pause_start.lock().unwrap() = None;
         // CRITICAL: Clear audio sender to close the pipeline channel
@@ -241,6 +245,22 @@ impl RecordingState {
 
     pub fn is_active(&self) -> bool {
         self.is_recording() && !self.is_paused()
+    }
+
+    pub fn set_mic_muted(&self, muted: bool) -> Result<bool> {
+        if !self.is_recording() {
+            return Err(anyhow::anyhow!("Cannot mute microphone when not recording"));
+        }
+        self.is_mic_muted.store(muted, Ordering::SeqCst);
+        if muted {
+            self.mic_rms_milli.store(0, Ordering::Relaxed);
+        }
+        log::info!("Microphone {}", if muted { "muted" } else { "unmuted" });
+        Ok(muted)
+    }
+
+    pub fn is_mic_muted(&self) -> bool {
+        self.is_mic_muted.load(Ordering::SeqCst)
     }
 
     // ------------------------------------------------------------------
@@ -485,6 +505,7 @@ impl Default for RecordingState {
         Self {
             is_recording: AtomicBool::new(false),
             is_paused: AtomicBool::new(false),
+            is_mic_muted: AtomicBool::new(false),
             is_reconnecting: AtomicBool::new(false),
             microphone_device: Mutex::new(None),
             system_device: Mutex::new(None),

@@ -610,6 +610,8 @@ pub fn run() {
             capture::audio::recording_commands::pause_recording,
             capture::audio::recording_commands::resume_recording,
             capture::audio::recording_commands::is_recording_paused,
+            capture::audio::recording_commands::set_mic_muted,
+            capture::audio::recording_commands::toggle_mic_mute,
             capture::audio::recording_commands::get_recording_state,
             capture::audio::recording_commands::get_meeting_folder_path,
             // Reload sync commands (retrieve transcript history and meeting name)

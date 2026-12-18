@@ -11,6 +11,7 @@ import { listen, UnlistenFn } from '@tauri-apps/api/event';
 export interface RecordingState {
   is_recording: boolean;
   is_paused: boolean;
+  is_mic_muted?: boolean;
   is_active: boolean;
   recording_duration: number | null;
   active_duration: number | null;
@@ -105,6 +106,20 @@ export class RecordingService {
     return invoke('resume_recording');
   }
 
+  /**
+   * Mute or unmute microphone capture during active recording
+   */
+  async setMicMuted(muted: boolean): Promise<boolean> {
+    return invoke<boolean>('set_mic_muted', { muted });
+  }
+
+  /**
+   * Toggle microphone mute state during active recording
+   */
+  async toggleMicMute(): Promise<boolean> {
+    return invoke<boolean>('toggle_mic_mute');
+  }
+
   // Event Listeners
 
   /**
@@ -143,6 +158,15 @@ export class RecordingService {
    */
   async onRecordingResumed(callback: () => void): Promise<UnlistenFn> {
     return listen('recording-resumed', callback);
+  }
+
+  /**
+   * Listen for mic-mute-changed event
+   */
+  async onMicMuteChanged(callback: (isMicMuted: boolean) => void): Promise<UnlistenFn> {
+    return listen<{ is_mic_muted: boolean }>('mic-mute-changed', (event) => {
+      callback(Boolean(event.payload?.is_mic_muted));
+    });
   }
 
   /**

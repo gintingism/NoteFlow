@@ -18,6 +18,7 @@ interface ShortcutSpec {
 
 const SHORTCUTS: ShortcutSpec[] = [
   { keys: ['Ctrl', 'Shift', 'R'], labelKey: 'shortcutRecord' },
+  { keys: ['Alt', 'M'], labelKey: 'shortcutMuteMic' },
   { keys: ['Ctrl', 'K'], labelKey: 'shortcutSearch' },
   { keys: ['Ctrl', 'B'], labelKey: 'shortcutSidebar' },
   { keys: ['Ctrl', '1'], labelKey: 'shortcutHome' },
@@ -71,6 +72,13 @@ export function KeyboardShortcuts() {
       if ((mod && e.key === '/') || (!mod && !typing && e.key === '?')) {
         e.preventDefault();
         setOpen((prev) => !prev);
+        return;
+      }
+
+      // Alt + M outside text inputs: mute / unmute microphone during recording
+      if (e.altKey && !mod && !e.shiftKey && !typing && e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        window.dispatchEvent(new CustomEvent('noteflow-toggle-mic-mute'));
         return;
       }
 

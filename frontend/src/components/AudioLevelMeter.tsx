@@ -19,6 +19,7 @@ export function AudioLevelMeter({
   rmsLevel,
   peakLevel,
   isActive,
+  isMuted = false,
   deviceName,
   className = '',
   size = 'medium',
@@ -26,25 +27,26 @@ export function AudioLevelMeter({
   rmsLevel: number;
   peakLevel: number;
   isActive: boolean;
+  isMuted?: boolean;
   deviceName: string;
   className?: string;
   size?: 'small' | 'medium' | 'large';
 }) {
-  const rms = toPercent(rmsLevel);
-  const peak = toPercent(peakLevel);
+  const rms = isMuted ? 0 : toPercent(rmsLevel);
+  const peak = isMuted ? 0 : toPercent(peakLevel);
   const lit = Math.round((rms / 100) * SEGMENTS);
   const peakSegment = Math.round((peak / 100) * SEGMENTS);
 
   const barHeight = { small: 'h-2', medium: 'h-2.5', large: 'h-3.5' }[size];
 
   return (
-    <div className={cn('flex items-center gap-2', className)}>
+    <div className={cn('flex items-center gap-2 transition-opacity duration-200', isMuted && 'opacity-50', className)}>
       <span
         aria-hidden
-        title={`${deviceName} — ${isActive ? 'active' : 'silent'}`}
+        title={`${deviceName} — ${isMuted ? 'muted' : isActive ? 'active' : 'silent'}`}
         className={cn(
-          'h-1.5 w-1.5 shrink-0 rounded-full',
-          isActive ? 'bg-brand' : 'bg-ink-faint/40'
+          'h-1.5 w-1.5 shrink-0 rounded-full transition-colors duration-200',
+          isMuted ? 'bg-danger/70' : isActive ? 'bg-brand' : 'bg-ink-faint/40'
         )}
       />
 
@@ -72,8 +74,11 @@ export function AudioLevelMeter({
         })}
       </div>
 
-      <span className="readout min-w-[2.5rem] text-right text-2xs text-ink-muted">
-        {rms}%
+      <span className={cn(
+        'readout min-w-[2.5rem] text-right text-2xs transition-colors duration-200',
+        isMuted ? 'text-danger-ink font-medium tracking-wider' : 'text-ink-muted'
+      )}>
+        {isMuted ? 'MUTE' : `${rms}%`}
       </span>
     </div>
   );
