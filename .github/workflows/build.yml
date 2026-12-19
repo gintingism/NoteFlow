@@ -523,6 +523,14 @@ jobs:
           if [[ "${{ inputs.platform }}" == *"macos"* ]]; then
             LLAMA_FEATURES="--features metal"
             echo "Using Metal GPU acceleration for macOS"
+            if command -v brew >/dev/null 2>&1; then
+              OPENSSL_PREFIX=$(brew --prefix openssl@3 2>/dev/null || true)
+              if [[ -n "$OPENSSL_PREFIX" && -d "$OPENSSL_PREFIX" ]]; then
+                export OPENSSL_ROOT_DIR="$OPENSSL_PREFIX"
+                export PKG_CONFIG_PATH="${OPENSSL_PREFIX}/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+                echo "Using OPENSSL_ROOT_DIR=$OPENSSL_ROOT_DIR"
+              fi
+            fi
           else
             echo "Using CPU-only mode for Linux"
           fi

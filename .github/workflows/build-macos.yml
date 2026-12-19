@@ -139,6 +139,14 @@ jobs:
       - name: Build llama-helper sidecar
         run: |
           echo "Building llama-helper sidecar with Metal support..."
+          if command -v brew >/dev/null 2>&1; then
+            OPENSSL_PREFIX=$(brew --prefix openssl@3 2>/dev/null || true)
+            if [[ -n "$OPENSSL_PREFIX" && -d "$OPENSSL_PREFIX" ]]; then
+              export OPENSSL_ROOT_DIR="$OPENSSL_PREFIX"
+              export PKG_CONFIG_PATH="${OPENSSL_PREFIX}/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+              echo "Using OPENSSL_ROOT_DIR=$OPENSSL_ROOT_DIR"
+            fi
+          fi
           cargo build --release -p llama-helper --features metal
 
           # Copy binary to binaries directory
