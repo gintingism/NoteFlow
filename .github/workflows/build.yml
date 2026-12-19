@@ -127,7 +127,7 @@ jobs:
           # never overwrites an existing cache entry, so a restored CMakeCache.txt
           # would keep GGML_AVX2=OFF (the value it got while NATIVE was ON) and
           # silently build a scalar-only CPU backend.
-          key: ${{ inputs.platform }}-${{ inputs.target }}-vulkan-v3
+          key: ${{ inputs.platform }}-${{ inputs.target }}-vulkan-v4
 
       - name: install dependencies (ubuntu 24.04)
         if: contains(inputs.platform, 'ubuntu-24.04')
