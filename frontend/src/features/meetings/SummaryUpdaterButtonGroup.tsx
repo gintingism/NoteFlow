@@ -2,13 +2,22 @@
 
 import { Button } from '@ui/button';
 import { ButtonGroup } from '@ui/button-group';
-import { Copy, Save, Loader2, Search, FolderOpen } from 'lucide-react';
+import { Copy, Save, Loader2, Download, FileText, FileCode, Subtitles } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@ui/dropdown-menu';
+import type { ExportFormat } from '@core/lib/meeting-export';
+import { useLocale } from '@core/providers/LocaleContext';
 
 interface SummaryUpdaterButtonGroupProps {
   isSaving: boolean;
   isDirty: boolean;
   onSave: () => Promise<void>;
   onCopy: () => Promise<void>;
+  onExport?: (format: ExportFormat) => Promise<void>;
   onFind?: () => void;
   onOpenFolder: () => Promise<void>;
   hasSummary: boolean;
@@ -19,10 +28,12 @@ export function SummaryUpdaterButtonGroup({
   isDirty,
   onSave,
   onCopy,
+  onExport,
   onFind,
   onOpenFolder,
   hasSummary
 }: SummaryUpdaterButtonGroupProps) {
+  const { t } = useLocale();
   return (
     <ButtonGroup>
       {/* Save button */}
@@ -63,6 +74,37 @@ export function SummaryUpdaterButtonGroup({
         <Copy />
         <span className="hidden lg:inline">Copy</span>
       </Button>
+
+      {/* Export dropdown */}
+      {onExport && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="outline"
+              size="sm"
+              title={t('exportMeeting')}
+              className="cursor-pointer"
+            >
+              <Download />
+              <span className="hidden lg:inline">{t('exportBtn')}</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuItem onClick={() => onExport('md')}>
+              <FileCode className="h-4 w-4" />
+              <span>{t('exportMarkdown')}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onExport('txt')}>
+              <FileText className="h-4 w-4" />
+              <span>{t('exportTxt')}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onExport('srt')}>
+              <Subtitles className="h-4 w-4" />
+              <span>{t('exportSrt')}</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
 
       {/* Find button */}
       {/* {onFind && (

@@ -20,6 +20,7 @@ const SHORTCUTS: ShortcutSpec[] = [
   { keys: ['Ctrl', 'Shift', 'R'], labelKey: 'shortcutRecord' },
   { keys: ['Alt', 'M'], labelKey: 'shortcutMuteMic' },
   { keys: ['Ctrl', 'K'], labelKey: 'shortcutSearch' },
+  { keys: ['Ctrl', 'Shift', 'F'], labelKey: 'shortcutAskMeetings' },
   { keys: ['Ctrl', 'B'], labelKey: 'shortcutSidebar' },
   { keys: ['Ctrl', '1'], labelKey: 'shortcutHome' },
   { keys: ['Ctrl', ','], labelKey: 'shortcutSettings' },
@@ -88,6 +89,13 @@ export function KeyboardShortcuts() {
       if (e.shiftKey && e.key.toLowerCase() === 'r') {
         e.preventDefault();
         window.dispatchEvent(new CustomEvent('start-recording-from-sidebar'));
+        return;
+      }
+
+      // Ctrl/Cmd + Shift + F: open cross-meeting search & Ask dialog
+      if (e.shiftKey && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        window.dispatchEvent(new CustomEvent('noteflow-open-ask-meetings'));
         return;
       }
 

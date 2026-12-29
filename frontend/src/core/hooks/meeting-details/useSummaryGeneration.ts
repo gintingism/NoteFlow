@@ -5,6 +5,7 @@ import { CurrentMeeting, useSidebar } from '@shell/NavigationRail/SidebarProvide
 import { invoke as invokeTauri } from '@tauri-apps/api/core';
 import { withSpeaker } from '@core/lib/speaker';
 import { useSpeakerNames } from '@core/hooks/useSpeakerNames';
+import { getMeetingNotes, mergeNotesIntoPrompt } from '@core/lib/meeting-notes';
 import { toast } from 'sonner';
 import { isOllamaNotInstalledError } from '@core/lib/utils';
 import { BuiltInModelInfo } from '@core/lib/builtin-ai';
@@ -561,10 +562,11 @@ export function useSummaryGeneration({
     }
 
     const summaryPayload = buildSummaryTranscriptPayload(allTranscripts);
+    const mergedPrompt = mergeNotesIntoPrompt(customPrompt, getMeetingNotes(meeting.id));
 
     await processSummary({
       ...summaryPayload,
-      customPrompt,
+      customPrompt: mergedPrompt,
     });
   }, [meeting.id, fetchAllTranscripts, buildSummaryTranscriptPayload, processSummary, modelConfig, isModelConfigLoading, selectedTemplate]);
 
@@ -580,6 +582,7 @@ export function useSummaryGeneration({
 
     await processSummary({
       ...buildSummaryTranscriptPayload(allTranscripts),
+      customPrompt: mergeNotesIntoPrompt('', getMeetingNotes(meeting.id)),
       isRegeneration: true
     });
   }, [meeting.id, fetchAllTranscripts, buildSummaryTranscriptPayload, processSummary]);

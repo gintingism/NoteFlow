@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { promoteDraftNotesToMeeting } from '@core/lib/meeting-notes';
 import { useRouter } from 'next/navigation';
 import { listen } from '@tauri-apps/api/event';
 import { toast } from 'sonner';
@@ -277,6 +278,9 @@ export function useRecordingStop(
           console.log('Successfully saved COMPLETE meeting with ID:', meetingId);
           console.log('Transcripts:', freshTranscripts.length);
           console.log('folder_path:', folderPath);
+
+          // Move live Quick Notes scratchpad onto the saved meeting
+          promoteDraftNotesToMeeting(meetingId);
 
           // Mark meeting as saved in IndexedDB (for recovery system)
           await markMeetingAsSaved();

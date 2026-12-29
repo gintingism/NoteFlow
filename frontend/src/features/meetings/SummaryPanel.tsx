@@ -9,13 +9,22 @@ import { SummaryGeneratorButtonGroup } from './SummaryGeneratorButtonGroup';
 import { SummaryUpdaterButtonGroup } from './SummaryUpdaterButtonGroup';
 import { useEffect, useRef, useState, RefObject } from 'react';
 import { toast } from 'sonner';
-import { Languages, ChevronDown } from 'lucide-react';
+import { Languages, ChevronDown, NotebookPen, Download, FileCode, FileText, Subtitles } from 'lucide-react';
 import { Button } from '@ui/button';
 import { Popover, PopoverTrigger, PopoverContent } from '@ui/popover';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@ui/dropdown-menu';
 import { LanguagePickerPopover } from '@/components/LanguagePickerPopover';
 import { useRecentLanguages } from '@core/hooks/useRecentLanguages';
+import { useSpeakerNames } from '@core/hooks/useSpeakerNames';
 import { useLocale } from '@core/providers/LocaleContext';
 import { labelForCode } from '@core/lib/summary-languages';
+import { exportMeetingFile, ExportFormat } from '@core/lib/meeting-export';
+import { getMeetingNotes, setMeetingNotes } from '@core/lib/meeting-notes';
 import {
   readMeetingSummaryLanguage,
   saveMeetingSummaryLanguage,
@@ -116,6 +125,47 @@ export function SummaryPanel({
   activeMeetingIdRef.current = meeting.id;
   const { t } = useLocale();
   const { addRecent } = useRecentLanguages();
+  const { speakerNames } = useSpeakerNames(meeting.id);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [meetingNotes, setMeetingNotesState] = useState('');
+
+  useEffect(() => {
+    const saved = getMeetingNotes(meeting.id);
+    setMeetingNotesState(saved);
+    setNotesOpen(Boolean(saved.trim()));
+  }, [meeting.id]);
+
+  const handleNotesChange = (value: string) => {
+    setMeetingNotesState(value);
+    setMeetingNotes(meeting.id, value);
+  };
+
+  const handleExport = async (format: ExportFormat) => {
+    try {
+      let summaryMarkdown = '';
+      if (summaryRef.current?.getMarkdown) {
+        summaryMarkdown = await summaryRef.current.getMarkdown();
+      } else if (aiSummary && typeof (aiSummary as any).markdown === 'string') {
+        summaryMarkdown = (aiSummary as any).markdown;
+      }
+      exportMeetingFile(
+        {
+          title: meetingTitle || meeting.title,
+          createdAt: meeting.created_at,
+          summaryMarkdown,
+          notes: meetingNotes,
+          transcripts,
+          speakerNames,
+        },
+        format
+      );
+      toast.success(t('exportSuccess'), { description: `.${format.toUpperCase()}` });
+    } catch (err) {
+      toast.error(t('exportFailed'), {
+        description: err instanceof Error ? err.message : String(err),
+      });
+    }
+  };
 
   const effectiveLangLabel = summaryLang ? labelForCode(summaryLang) : t('sumAutoLabel');
   const isLocalFallbackLanguage = summaryLangStorage === 'local_fallback';
@@ -260,19 +310,76 @@ export function SummaryPanel({
     <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-canvas">
       {/* Title area */}
       <div className="border-b border-line px-5 py-3">
-        <EditableTitle
-          title={meetingTitle}
-          isEditing={isEditingTitle}
-          onStartEditing={onStartEditTitle}
-          onFinishEditing={onFinishEditTitle}
-          onChange={onTitleChange}
-        />
-        <p className="readout px-2 pt-0.5 text-2xs text-ink-faint">
-          {new Date(meeting.created_at).toLocaleString(undefined, {
-            dateStyle: 'medium',
-            timeStyle: 'short',
-          })}
-        </p>
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <EditableTitle
+              title={meetingTitle}
+              isEditing={isEditingTitle}
+              onStartEditing={onStartEditTitle}
+              onFinishEditing={onFinishEditTitle}
+              onChange={onTitleChange}
+            />
+            <p className="readout px-2 pt-0.5 text-2xs text-ink-faint">
+              {new Date(meeting.created_at).toLocaleString(undefined, {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              })}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1 pt-1">
+            <Button
+              variant={notesOpen ? 'secondary' : 'ghost'}
+              size="sm"
+              onClick={() => setNotesOpen((prev) => !prev)}
+              title={t('quickNotesDesc')}
+              className="h-8 gap-1.5 px-2.5 text-xs"
+            >
+              <NotebookPen className="h-3.5 w-3.5" aria-hidden />
+              <span className="hidden sm:inline">{t('quickNotes')}</span>
+            </Button>
+            {(!aiSummary || isSummaryLoading) && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    title={t('exportMeeting')}
+                    className="h-8 gap-1.5 px-2.5 text-xs"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden />
+                    <span className="hidden sm:inline">{t('exportBtn')}</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem onClick={() => handleExport('md')}>
+                    <FileCode className="h-4 w-4" />
+                    <span>{t('exportMarkdown')}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleExport('txt')}>
+                    <FileText className="h-4 w-4" />
+                    <span>{t('exportTxt')}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleExport('srt')}>
+                    <Subtitles className="h-4 w-4" />
+                    <span>{t('exportSrt')}</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
+        </div>
+
+        {notesOpen && (
+          <div className="mt-2.5 px-2">
+            <textarea
+              value={meetingNotes}
+              onChange={(e) => handleNotesChange(e.target.value)}
+              placeholder={t('quickNotesPlaceholder')}
+              rows={3}
+              className="w-full resize-y rounded-md border border-line bg-sunken/60 px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-brand/60 focus:outline-none focus:ring-1 focus:ring-brand/30"
+            />
+          </div>
+        )}
 
         {/* Button groups - only show when summary exists */}
         {aiSummary && !isSummaryLoading && (
@@ -305,6 +412,7 @@ export function SummaryPanel({
                 isDirty={isTitleDirty || (summaryRef.current?.isDirty || false)}
                 onSave={onSaveAll}
                 onCopy={onCopySummary}
+                onExport={handleExport}
                 onFind={() => {
                   // TODO: Implement find in summary functionality
                   console.log('Find in summary clicked');

@@ -1,13 +1,14 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { HardDrive, Mic, FileText, SlidersHorizontal, Keyboard, Languages } from 'lucide-react';
+import { HardDrive, Mic, FileText, SlidersHorizontal, Keyboard, Languages, Search } from 'lucide-react';
 import { useConfig } from '@core/providers/ConfigContext';
 import { useRecordingState } from '@core/providers/RecordingStateContext';
 import { useSidebar } from '@shell/NavigationRail/SidebarProvider';
 import { useLocale } from '@core/providers/LocaleContext';
 import { openShortcutsDialog } from '@shell/KeyboardShortcuts';
+import { AskMeetingsDialog, OPEN_ASK_MEETINGS_EVENT } from '@/components/AskMeetingsDialog';
 
 /**
  * Editorial workspace header bar rendered above the active route content.
@@ -19,6 +20,13 @@ export function WorkspaceHeader() {
   const { isRecording } = useRecordingState();
   const { currentMeeting } = useSidebar();
   const { locale, toggleLocale, t } = useLocale();
+  const [askOpen, setAskOpen] = useState(false);
+
+  useEffect(() => {
+    const onOpen = () => setAskOpen(true);
+    window.addEventListener(OPEN_ASK_MEETINGS_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_ASK_MEETINGS_EVENT, onOpen);
+  }, []);
 
   const isSettings = pathname?.startsWith('/settings');
   const isMeetingView = pathname?.startsWith('/meeting-details');
@@ -71,6 +79,17 @@ export function WorkspaceHeader() {
 
         <button
           type="button"
+          onClick={() => setAskOpen(true)}
+          title={t('askTooltip')}
+          aria-label={t('askTooltip')}
+          className="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-panel px-2 text-2xs text-ink-muted transition-colors duration-fast hover:border-line-strong hover:text-ink"
+        >
+          <Search className="h-3 w-3 text-ink-muted" aria-hidden />
+          <kbd className="readout hidden text-[10px] text-ink-faint lg:inline">Ctrl+Shift+F</kbd>
+        </button>
+
+        <button
+          type="button"
           onClick={toggleLocale}
           title={t('languageTooltip')}
           aria-label={t('languageTooltip')}
@@ -91,6 +110,8 @@ export function WorkspaceHeader() {
           <kbd className="readout hidden text-[10px] text-ink-faint md:inline">Ctrl+/</kbd>
         </button>
       </div>
+
+      <AskMeetingsDialog open={askOpen} onOpenChange={setAskOpen} />
     </div>
   );
 }
