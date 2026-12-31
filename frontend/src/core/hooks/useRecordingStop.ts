@@ -215,10 +215,14 @@ export function useRecordingStop(
 
       // NOTE: Status remains PROCESSING_TRANSCRIPTS until we start saving
 
-      // Save to SQLite
-      // NOTE: enabled to save COMPLETE transcripts after frontend receives all updates
-      // This ensures user sees all transcripts streaming in before database save
-      if (isCallApi && transcriptionComplete == true) {
+      // Save to SQLite even if drain timed out so recorded transcripts are never dropped silently.
+      if (isCallApi) {
+        if (!transcriptionComplete) {
+          toast.warning('Saving partial transcription', {
+            description: 'Some final audio chunks had not finished processing yet, so saved notes may be incomplete.',
+            duration: 8000,
+          });
+        }
 
         setStatus(RecordingStatus.SAVING, 'Saving meeting to database...');
 

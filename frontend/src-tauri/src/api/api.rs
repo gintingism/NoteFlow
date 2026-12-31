@@ -1046,14 +1046,14 @@ pub async fn api_save_custom_openai_config<R: Runtime>(
 
     match SettingsRepository::save_custom_openai_config(pool, &config).await {
         Ok(()) => {
-            log_info!("✅ Successfully saved custom OpenAI config for endpoint: {}", config.endpoint);
+            log_info!("Successfully saved custom OpenAI config for endpoint: {}", config.endpoint);
             Ok(serde_json::json!({
                 "status": "success",
                 "message": "Custom OpenAI configuration saved successfully"
             }))
         }
         Err(e) => {
-            log_error!("❌ Failed to save custom OpenAI config: {}", e);
+            log_error!("Failed to save custom OpenAI config: {}", e);
             Err(format!("Failed to save custom OpenAI configuration: {}", e))
         }
     }

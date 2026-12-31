@@ -538,10 +538,10 @@ jobs:
           # Build llama-helper from workspace root
           cargo build --release -p llama-helper $LLAMA_FEATURES
 
-          # Verify optional local read-only MCP server compiles cleanly
+          # Verify optional local read-only MCP server compiles and passes tests
           if [[ "${{ inputs.platform }}" == *"ubuntu"* ]]; then
-            echo "Checking noteflow-mcp workspace crate..."
-            cargo check -p noteflow-mcp
+            echo "Testing noteflow-mcp workspace crate..."
+            cargo test -p noteflow-mcp
           fi
 
           # Determine target triple and binary extension

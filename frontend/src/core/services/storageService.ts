@@ -64,6 +64,37 @@ export class StorageService {
   async getMeetings(): Promise<Meeting[]> {
     return invoke<Meeting[]>('api_get_meetings');
   }
+
+  /**
+   * Fetch all transcript segments for a meeting across pagination boundaries.
+   */
+  async getAllTranscripts(meetingId: string): Promise<Transcript[]> {
+    const firstPage = await invoke<{
+      transcripts: Transcript[];
+      total_count: number;
+      has_more: boolean;
+    }>('api_get_meeting_transcripts', {
+      meetingId,
+      limit: 1,
+      offset: 0,
+    });
+
+    if (firstPage.total_count === 0) {
+      return [];
+    }
+
+    const allData = await invoke<{
+      transcripts: Transcript[];
+      total_count: number;
+      has_more: boolean;
+    }>('api_get_meeting_transcripts', {
+      meetingId,
+      limit: firstPage.total_count,
+      offset: 0,
+    });
+
+    return allData.transcripts;
+  }
 }
 
 // Export singleton instance

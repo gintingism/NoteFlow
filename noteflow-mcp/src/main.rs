@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::path::PathBuf;
 
 use anyhow::{Context, Result};
@@ -26,26 +27,15 @@ fn resolve_db_path() -> Result<PathBuf> {
 }
 
 fn to_fts_query(raw: &str) -> String {
-    let tokens: Vec<String> = raw
+    let mut tokens: Vec<String> = raw
         .split_whitespace()
-        .map(|t| t.replace('"', ""))
-        .filter(|t| !t.is_empty())
+        .filter(|t| t.chars().any(char::is_alphanumeric))
+        .map(|t| format!("\"{}\"", t.replace('"', "\"\"")))
         .collect();
-    if tokens.is_empty() {
-        return String::new();
+    if let Some(last) = tokens.last_mut() {
+        last.push('*');
     }
-    tokens
-        .iter()
-        .enumerate()
-        .map(|(i, tok)| {
-            if i + 1 == tokens.len() {
-                format!("\"{tok}\"*")
-            } else {
-                format!("\"{tok}\"")
-            }
-        })
-        .collect::<Vec<_>>()
-        .join(" ")
+    tokens.join(" ")
 }
 
 fn tools_schema() -> Value {
@@ -215,6 +205,15 @@ async fn call_tool(pool: &SqlitePool, name: &str, args: &Value) -> Result<Value>
                 .and_then(|(r,)| r)
                 .and_then(|raw| serde_json::from_str::<Value>(&raw).ok());
 
+            let speaker_rows: Vec<(String, String)> = sqlx::query_as(
+                "SELECT speaker, name FROM speaker_names WHERE meeting_id = ?",
+            )
+            .bind(meeting_id)
+            .fetch_all(pool)
+            .await
+            .unwrap_or_default();
+            let speaker_map: HashMap<String, String> = speaker_rows.into_iter().collect();
+
             let transcript_rows: Vec<(String, String, Option<String>)> = sqlx::query_as(
                 "SELECT timestamp, transcript, speaker FROM transcripts WHERE meeting_id = ? ORDER BY COALESCE(audio_start_time, 0), rowid",
             )
@@ -225,9 +224,12 @@ async fn call_tool(pool: &SqlitePool, name: &str, args: &Value) -> Result<Value>
             let transcript: Vec<Value> = transcript_rows
                 .into_iter()
                 .map(|(timestamp, text, speaker)| {
+                    let display_speaker = speaker.map(|id| {
+                        speaker_map.get(&id).cloned().unwrap_or(id)
+                    });
                     json!({
                         "timestamp": timestamp,
-                        "speaker": speaker,
+                        "speaker": display_speaker,
                         "text": text
                     })
                 })
@@ -363,4 +365,17 @@ async fn main() -> Result<()> {
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::to_fts_query;
+
+    #[test]
+    fn fts_query_matches_main_app_rules() {
+        assert_eq!(to_fts_query("coreml drop"), r#""coreml" "drop"*"#);
+        assert_eq!(to_fts_query("coreml -"), r#""coreml"*"#);
+        assert_eq!(to_fts_query(r#"say "hi""#), r#""say" """hi"""*"#);
+        assert_eq!(to_fts_query(" - : ( "), "");
+    }
 }

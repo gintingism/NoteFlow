@@ -69,7 +69,7 @@ impl MeetingsRepository {
 
         if meeting.is_none() {
             transaction.rollback().await?;
-            return Err(SqlxError::RowNotFound);
+            return Ok(None);
         }
 
         if let Some(meeting) = meeting {
@@ -154,7 +154,7 @@ impl MeetingsRepository {
         let transcripts = sqlx::query_as::<_, Transcript>(
             "SELECT * FROM transcripts
              WHERE meeting_id = ?
-             ORDER BY audio_start_time ASC
+             ORDER BY COALESCE(audio_start_time, 0) ASC, rowid ASC
              LIMIT ? OFFSET ?"
         )
         .bind(meeting_id)
@@ -180,7 +180,7 @@ impl MeetingsRepository {
         let mut conn = pool.acquire().await?;
         let mut transaction = conn.begin().await?;
 
-        let now = Utc::now().naive_utc();
+        let now = Utc::now();
 
         let rows_affected =
             sqlx::query("UPDATE meetings SET title = ?, updated_at = ? WHERE id = ?")

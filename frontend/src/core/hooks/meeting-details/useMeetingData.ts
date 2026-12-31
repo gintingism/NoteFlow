@@ -29,6 +29,12 @@ export function useMeetingData({ meeting, summaryData, onMeetingUpdated }: UseMe
   // Sidebar context
   const { setCurrentMeeting, setMeetings, meetings: sidebarMeetings } = useSidebar();
 
+  // Sync title state when switching to a different meeting
+  useEffect(() => {
+    setMeetingTitle(meeting.title || '+ New Call');
+    setIsTitleDirty(false);
+  }, [meeting.id, meeting.title]);
+
   // Sync aiSummary state when summaryData prop changes (fixes display of fetched summaries)
   useEffect(() => {
     console.log('[useMeetingData] Syncing summary data from prop:', summaryData ? 'present' : 'null');
@@ -113,6 +119,7 @@ export function useMeetingData({ meeting, summaryData, onMeetingUpdated }: UseMe
       } else {
         setError('Failed to save meeting summary: Unknown error');
       }
+      throw error;
     }
   }, [meeting.id, meetingTitle]);
 
@@ -121,7 +128,10 @@ export function useMeetingData({ meeting, summaryData, onMeetingUpdated }: UseMe
     try {
       // Save meeting title only if changed
       if (isTitleDirty) {
-        await handleSaveMeetingTitle();
+        const titleSaved = await handleSaveMeetingTitle();
+        if (!titleSaved) {
+          throw new Error('Failed to save meeting title');
+        }
       }
 
       // Save BlockNote editor changes if dirty

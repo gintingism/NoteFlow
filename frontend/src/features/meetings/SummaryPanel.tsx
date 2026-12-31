@@ -25,6 +25,7 @@ import { useLocale } from '@core/providers/LocaleContext';
 import { labelForCode } from '@core/lib/summary-languages';
 import { exportMeetingFile, ExportFormat } from '@core/lib/meeting-export';
 import { getMeetingNotes, setMeetingNotes } from '@core/lib/meeting-notes';
+import { storageService } from '@core/services/storageService';
 import {
   readMeetingSummaryLanguage,
   saveMeetingSummaryLanguage,
@@ -148,13 +149,14 @@ export function SummaryPanel({
       } else if (aiSummary && typeof (aiSummary as any).markdown === 'string') {
         summaryMarkdown = (aiSummary as any).markdown;
       }
+      const allTranscripts = await storageService.getAllTranscripts(meeting.id);
       exportMeetingFile(
         {
           title: meetingTitle || meeting.title,
           createdAt: meeting.created_at,
           summaryMarkdown,
           notes: meetingNotes,
-          transcripts,
+          transcripts: allTranscripts.length > 0 ? allTranscripts : transcripts,
           speakerNames,
         },
         format
