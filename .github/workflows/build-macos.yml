@@ -148,12 +148,14 @@ jobs:
             fi
           fi
           cargo build --release -p llama-helper --features metal
+          cargo build --release -p noteflow-mcp
 
-          # Copy binary to binaries directory
+          # Copy binaries to binaries directory
           mkdir -p frontend/src-tauri/binaries
           cp target/release/llama-helper frontend/src-tauri/binaries/llama-helper-aarch64-apple-darwin
+          cp target/release/noteflow-mcp frontend/src-tauri/binaries/noteflow-mcp-aarch64-apple-darwin
 
-          echo "Copied llama-helper to frontend/src-tauri/binaries/"
+          echo "Copied llama-helper and noteflow-mcp to frontend/src-tauri/binaries/"
           ls -la frontend/src-tauri/binaries/
 
       - name: Cache FFmpeg binary

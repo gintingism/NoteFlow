@@ -332,3 +332,44 @@ pub async fn set_speaker_name(
 
     Ok(())
 }
+
+#[derive(Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct McpConfigInfo {
+    pub binary_path: String,
+    pub binary_exists: bool,
+    pub db_path: String,
+}
+
+/// Resolve the bundled `noteflow-mcp` binary and SQLite DB path for Settings UI copy snippets.
+#[tauri::command]
+pub async fn get_mcp_config_info(app: AppHandle) -> Result<McpConfigInfo, String> {
+    let bin_name = if cfg!(windows) {
+        "noteflow-mcp.exe"
+    } else {
+        "noteflow-mcp"
+    };
+
+    let exe_candidate = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| d.join(bin_name)));
+
+    let binary_path = match exe_candidate {
+        Some(ref p) if p.exists() => p.clone(),
+        Some(p) => p,
+        None => std::path::PathBuf::from(bin_name),
+    };
+    let binary_exists = binary_path.exists();
+
+    let db_path = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| format!("Failed to get app data dir: {}", e))?
+        .join("meeting_minutes.db");
+
+    Ok(McpConfigInfo {
+        binary_path: binary_path.to_string_lossy().to_string(),
+        binary_exists,
+        db_path: db_path.to_string_lossy().to_string(),
+    })
+}

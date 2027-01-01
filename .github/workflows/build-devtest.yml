@@ -362,8 +362,9 @@ jobs:
             echo "Using CPU-only mode for Linux"
           fi
 
-          # Build llama-helper from workspace root
+          # Build llama-helper and noteflow-mcp from workspace root
           cargo build --release -p llama-helper $LLAMA_FEATURES
+          cargo build --release -p noteflow-mcp
 
           # Determine binary extension
           EXT=""
@@ -371,11 +372,12 @@ jobs:
             EXT=".exe"
           fi
 
-          # Copy binary to binaries directory
+          # Copy binaries to binaries directory
           mkdir -p frontend/src-tauri/binaries
           cp target/release/llama-helper${EXT} frontend/src-tauri/binaries/llama-helper-${{ matrix.target }}${EXT}
+          cp target/release/noteflow-mcp${EXT} frontend/src-tauri/binaries/noteflow-mcp-${{ matrix.target }}${EXT}
 
-          echo "Copied llama-helper to frontend/src-tauri/binaries/llama-helper-${{ matrix.target }}${EXT}"
+          echo "Copied llama-helper and noteflow-mcp to frontend/src-tauri/binaries/"
           ls -la frontend/src-tauri/binaries/
 
       # Build step (with code signing)

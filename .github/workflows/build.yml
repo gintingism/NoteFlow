@@ -497,19 +497,25 @@ jobs:
           if (-not (Get-Command ninja -ErrorAction SilentlyContinue)) {
             choco install ninja -y --no-progress
           }
+          # Build llama-helper and noteflow-mcp sidecars
           $env:CMAKE_GENERATOR = "Ninja"
           cargo build --release -p llama-helper --features vulkan
-
           if ($LASTEXITCODE -ne 0) {
             Write-Error "Failed to build llama-helper"
             exit $LASTEXITCODE
           }
+          cargo build --release -p noteflow-mcp
+          if ($LASTEXITCODE -ne 0) {
+            Write-Error "Failed to build noteflow-mcp"
+            exit $LASTEXITCODE
+          }
 
-          # Copy binary to binaries directory
+          # Copy binaries to binaries directory
           New-Item -ItemType Directory -Force -Path "frontend/src-tauri/binaries" | Out-Null
           Copy-Item "target/release/llama-helper.exe" -Destination "frontend/src-tauri/binaries/llama-helper-x86_64-pc-windows-msvc.exe"
+          Copy-Item "target/release/noteflow-mcp.exe" -Destination "frontend/src-tauri/binaries/noteflow-mcp-x86_64-pc-windows-msvc.exe"
 
-          Write-Host "Copied llama-helper to frontend/src-tauri/binaries/"
+          Write-Host "Copied llama-helper and noteflow-mcp to frontend/src-tauri/binaries/"
           Get-ChildItem "frontend/src-tauri/binaries/"
 
       - name: Build llama-helper sidecar (macOS/Linux)
@@ -535,10 +541,11 @@ jobs:
             echo "Using CPU-only mode for Linux"
           fi
 
-          # Build llama-helper from workspace root
+          # Build llama-helper and noteflow-mcp from workspace root
           cargo build --release -p llama-helper $LLAMA_FEATURES
+          cargo build --release -p noteflow-mcp
 
-          # Verify optional local read-only MCP server compiles and passes tests
+          # Run MCP unit tests on Linux runner
           if [[ "${{ inputs.platform }}" == *"ubuntu"* ]]; then
             echo "Testing noteflow-mcp workspace crate..."
             cargo test -p noteflow-mcp
@@ -550,9 +557,10 @@ jobs:
             TARGET=$(rustc -vV | grep "host:" | awk '{print $2}')
           fi
 
-          # Copy binary to binaries directory
+          # Copy binaries to binaries directory
           mkdir -p frontend/src-tauri/binaries
           cp target/release/llama-helper frontend/src-tauri/binaries/llama-helper-${TARGET}
+          cp target/release/noteflow-mcp frontend/src-tauri/binaries/noteflow-mcp-${TARGET}
 
           echo "Copied llama-helper to frontend/src-tauri/binaries/llama-helper-${TARGET}"
           ls -la frontend/src-tauri/binaries/

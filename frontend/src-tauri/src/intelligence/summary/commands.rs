@@ -15,7 +15,7 @@ use crate::intelligence::summary::service::SummaryService;
 use log::{error as log_error, info as log_info, warn as log_warn};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
-use tauri::{AppHandle, Runtime};
+use tauri::{AppHandle, Manager, Runtime};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct SummaryResponse {
@@ -204,6 +204,155 @@ pub async fn api_save_meeting_detected_summary_language<R: Runtime>(
         }
         MeetingFolderResolution::NoFolder => Ok(MeetingSummaryLanguagePreference::local_fallback()),
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AskMeetingSource {
+    pub id: String,
+    pub title: String,
+    pub timestamp: String,
+    pub kind: String,
+    pub match_context: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AskMeetingsResponse {
+    pub answer: String,
+    pub sources: Vec<AskMeetingSource>,
+}
+
+/// Answer a question across local meetings using SQLite FTS5 retrieval + configured LLM.
+#[tauri::command]
+pub async fn api_ask_meetings<R: Runtime>(
+    app: AppHandle<R>,
+    state: tauri::State<'_, AppState>,
+    question: String,
+) -> Result<AskMeetingsResponse, String> {
+    let trimmed = question.trim();
+    if trimmed.is_empty() {
+        return Err("Question cannot be empty".to_string());
+    }
+
+    let pool = state.db_manager.pool();
+    let hits = crate::storage::database::repositories::transcript::TranscriptsRepository::search_transcripts(
+        pool,
+        trimmed,
+    )
+    .await
+    .map_err(|e| format!("Failed to search meetings: {}", e))?;
+
+    if hits.is_empty() {
+        return Ok(AskMeetingsResponse {
+            answer: "No matching meeting notes or transcripts were found for this question.".to_string(),
+            sources: Vec::new(),
+        });
+    }
+
+    let top_hits: Vec<_> = hits.into_iter().take(6).collect();
+    let mut context_blocks = Vec::new();
+    let mut sources = Vec::new();
+    let mut total_chars = 0usize;
+    const MAX_CONTEXT_CHARS: usize = 6000;
+
+    for hit in top_hits {
+        let mut snippet = hit.match_context.clone();
+        if let Ok(Some(proc)) = SummaryProcessesRepository::get_summary_data(pool, &hit.id).await {
+            if let Some(raw) = proc.result {
+                if let Ok(val) = serde_json::from_str::<serde_json::Value>(&raw) {
+                    if let Some(md) = val.get("markdown").and_then(|v| v.as_str()) {
+                        let brief: String = md.chars().take(600).collect();
+                        if !brief.trim().is_empty() {
+                            snippet = format!("{}\n{}", hit.match_context, brief.trim());
+                        }
+                    }
+                }
+            }
+        }
+
+        let block = format!(
+            "[{} | {} | {}]\n{}",
+            hit.title, hit.kind, hit.timestamp, snippet
+        );
+        if total_chars + block.len() <= MAX_CONTEXT_CHARS {
+            total_chars += block.len();
+            context_blocks.push(block);
+        }
+        sources.push(AskMeetingSource {
+            id: hit.id,
+            title: hit.title,
+            timestamp: hit.timestamp,
+            kind: hit.kind,
+            match_context: hit.match_context,
+        });
+    }
+
+    let setting = crate::storage::database::repositories::setting::SettingsRepository::get_model_config(pool)
+        .await
+        .map_err(|e| format!("Failed to load summary model config: {}", e))?
+        .ok_or_else(|| "No summary AI model configured. Open Settings -> Summary to select one.".to_string())?;
+
+    let provider = crate::intelligence::summary::llm_client::LLMProvider::from_str(&setting.provider)?;
+    let custom_cfg = if provider == crate::intelligence::summary::llm_client::LLMProvider::CustomOpenAI {
+        setting.get_custom_openai_config()
+    } else {
+        None
+    };
+
+    let model_name = if let Some(ref cfg) = custom_cfg {
+        cfg.model.clone()
+    } else {
+        setting.model.clone()
+    };
+    let api_key = if let Some(ref cfg) = custom_cfg {
+        cfg.api_key.clone().unwrap_or_default()
+    } else {
+        crate::storage::database::repositories::setting::SettingsRepository::get_api_key(
+            pool,
+            &setting.provider,
+        )
+        .await
+        .ok()
+        .flatten()
+        .unwrap_or_default()
+    };
+
+    let app_data_dir = app.path().app_data_dir().ok();
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(120))
+        .build()
+        .map_err(|e| format!("Failed to create HTTP client: {}", e))?;
+
+    let system_prompt = "You answer questions strictly from the provided NoteFlow meeting excerpts. \
+Reply in the same language as the user's question. Cite meeting titles and timestamps in brackets like [Title @ timestamp]. \
+If the excerpts do not contain enough evidence, say so clearly instead of guessing.";
+    let user_prompt = format!(
+        "Question:\n{}\n\nMeeting excerpts:\n\n{}",
+        trimmed,
+        context_blocks.join("\n\n---\n\n")
+    );
+
+    let answer = crate::intelligence::summary::llm_client::generate_summary(
+        &client,
+        &provider,
+        &model_name,
+        &api_key,
+        system_prompt,
+        &user_prompt,
+        setting.ollama_endpoint.as_deref(),
+        custom_cfg.as_ref().map(|c| c.endpoint.as_str()),
+        custom_cfg.as_ref().and_then(|c| c.max_tokens.map(|m| m.max(1) as u32)),
+        custom_cfg.as_ref().and_then(|c| c.temperature),
+        custom_cfg.as_ref().and_then(|c| c.top_p),
+        app_data_dir.as_ref(),
+        None,
+    )
+    .await?;
+
+    Ok(AskMeetingsResponse {
+        answer: answer.trim().to_string(),
+        sources,
+    })
 }
 
 /// Detects the dominant supported summary language from transcript segments.

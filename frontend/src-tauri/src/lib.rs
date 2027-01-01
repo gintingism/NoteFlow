@@ -643,6 +643,7 @@ pub fn run() {
             intelligence::summary::commands::api_get_meeting_detected_summary_language,
             intelligence::summary::commands::api_save_meeting_detected_summary_language,
             intelligence::summary::commands::api_detect_transcript_summary_language,
+            intelligence::summary::commands::api_ask_meetings,
             intelligence::summary::commands::api_cancel_summary,
             // Template commands
             intelligence::summary::template_commands::api_list_templates,
@@ -716,6 +717,7 @@ pub fn run() {
             // Database and Models path commands
             storage::database::commands::get_database_directory,
             storage::database::commands::open_database_folder,
+            storage::database::commands::get_mcp_config_info,
             intelligence::stt::commands::open_models_folder,
             // Onboarding commands
             storage::onboarding::get_onboarding_status,
